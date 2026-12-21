@@ -38,6 +38,9 @@ function sanitizar(valor: number): number {
 }
 
 
+/** Menor número de horas pelo qual o custo de manutenção é rateado. */
+export const HORAS_MINIMAS_RATEIO_MANUTENCAO = 100;
+
 export function calcularCusto(e: EntradaCusto): Custo {
 	// Saneamento completo na borda: todos os 10 campos numéricos de entrada.
 	// Qualquer coisa que não seja número positivo finito vira zero.
@@ -65,11 +68,22 @@ export function calcularCusto(e: EntradaCusto): Custo {
 	);
 	const depreciacaoCents = Math.round(horas * centavosPorHoraMaquina);
 
-	const centavosPorHoraManutencao = dividir(
-		manutencaoTotalCents,
-		manutencaoHorasAcumuladas
+	// O total de manutenção é rateado pelas horas que a máquina já rodou, mas
+	// nunca por menos que o piso: com 1 h rodada, R$ 100 de manutenção virariam
+	// R$ 100/h e uma impressão de 5 h levaria R$ 500. E nenhuma impressão
+	// carrega mais que o total gasto em manutenção.
+	// Sem nenhuma hora rodada ainda, não há o que ratear (decisão antiga, mantida).
+	const centavosPorHoraManutencao =
+		manutencaoHorasAcumuladas > 0
+			? dividir(
+					manutencaoTotalCents,
+					Math.max(manutencaoHorasAcumuladas, HORAS_MINIMAS_RATEIO_MANUTENCAO)
+				)
+			: 0;
+	const manutencaoCents = Math.min(
+		Math.round(horas * centavosPorHoraManutencao),
+		Math.round(manutencaoTotalCents)
 	);
-	const manutencaoCents = Math.round(horas * centavosPorHoraManutencao);
 
 	return {
 		filamentoCents,

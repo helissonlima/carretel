@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularCusto, type EntradaCusto } from './custo';
+import { calcularCusto, HORAS_MINIMAS_RATEIO_MANUTENCAO, type EntradaCusto } from './custo';
 
 const base: EntradaCusto = {
 	gramas: 100,
@@ -81,7 +81,7 @@ describe('calcularCusto', () => {
 			rolo: { precoPagoCents: 1404, pesoLiquidoInicialG: 1000 }, // 1.404 c/g, 1g = 1.404 → 1
 			impressora: { precoCompraCents: 404, vidaUtilHoras: 1, potenciaMediaW: 100 }, // 404 c/h → 404
 			tarifaKwhCents: 404, // 1h × 0.1 × 404 = 40.4 → 40
-			manutencao: { totalCents: 404, horasAcumuladas: 10 } // 40.4 c/h, 1h = 40.4 → 40
+			manutencao: { totalCents: 4040, horasAcumuladas: 100 } // 40.4 c/h, 1h = 40.4 → 40
 		};
 		const c = calcularCusto(e);
 		// filamentoCents = round(1 × 1.404) = round(1.404) = 1
@@ -205,5 +205,32 @@ describe('calcularCusto', () => {
 		expect(Number.isNaN(c.filamentoCents)).toBe(false);
 		expect(Number.isFinite(c.totalCents)).toBe(true);
 		expect(c.totalCents).toBeGreaterThanOrEqual(0);
+	});
+});
+
+// Regressão 2026-12-20: a taxa de manutenção era total ÷ horas acumuladas.
+// Com R$ 100 de manutenção e 1 h rodada, uma impressão de 5 h levava R$ 500.
+describe('rateio de manutenção com poucas horas acumuladas', () => {
+	const entrada = (horasAcumuladas: number, duracaoS: number) => ({
+		gramas: 0,
+		duracaoS,
+		rolo: { precoPagoCents: 0, pesoLiquidoInicialG: 1000 },
+		impressora: { precoCompraCents: 0, vidaUtilHoras: 5000, potenciaMediaW: 0 },
+		tarifaKwhCents: 0,
+		manutencao: { totalCents: 10_000, horasAcumuladas }
+	});
+
+	it('nunca rateia por menos que o piso de horas', () => {
+		// 10.000 c ÷ 100 h (piso) = 100 c/h; 5 h = 500 c, não 50.000 c.
+		expect(calcularCusto(entrada(1, 5 * 3600)).manutencaoCents).toBe(500);
+		expect(HORAS_MINIMAS_RATEIO_MANUTENCAO).toBe(100);
+	});
+
+	it('uma impressão nunca leva mais que o total de manutenção', () => {
+		expect(calcularCusto(entrada(1, 500 * 3600)).manutencaoCents).toBe(10_000);
+	});
+
+	it('acima do piso, a conta continua a mesma', () => {
+		expect(calcularCusto(entrada(1000, 3600)).manutencaoCents).toBe(10);
 	});
 });

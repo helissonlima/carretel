@@ -179,16 +179,17 @@ describe('parcela de manutenção no recálculo', () => {
 	it('recalcular a impressão MAIS RECENTE devolve exatamente o número do registro', () => {
 		const { b } = cenarioComManutencao();
 
-		// No registro de B, as horas acumuladas eram as de A (1 h): 6000/h.
-		expect(b.custoManutencaoCents).toBe(12000);
+		// No registro de B, as horas acumuladas eram as de A (1 h), abaixo do
+		// piso de rateio (100 h): 6000 ÷ 100 = 60/h, 2 h → 120. Antes do piso
+		// eram 6000/h e B levava 12000, o dobro de toda a manutenção gasta.
+		expect(b.custoManutencaoCents).toBe(120);
 		const antes = lerImpressao(b.id);
 
 		recalcularImpressao(ctx.db, b.id);
 
-		// Se B entrasse no próprio denominador (3 h), a taxa cairia para 2000/h
-		// e a parcela viraria 4000 — número que registro nenhum produziria.
+		// Recalcular B usa o mesmo denominador do registro (B não entra nele).
 		const depois = lerImpressao(b.id);
-		expect(depois.custoManutencaoCents).toBe(12000);
+		expect(depois.custoManutencaoCents).toBe(120);
 		expect(depois.custoTotalCents).toBe(antes.custoTotalCents);
 	});
 
@@ -201,12 +202,12 @@ describe('parcela de manutenção no recálculo', () => {
 
 		recalcularImpressao(ctx.db, a.id);
 
-		// Horas de hoje, tirando a própria A: 2 h (B) → 3000/h → 1 h × 3000.
-		// É a diferença que as três telas avisam por escrito antes de o usuário
-		// marcar "Recalcular".
+		// Horas de hoje, tirando a própria A: 2 h (B), abaixo do piso de 100 h
+		// → 6000 ÷ 100 = 60/h → 1 h × 60. É a diferença que as três telas avisam
+		// por escrito antes de o usuário marcar "Recalcular".
 		const depois = lerImpressao(a.id);
-		expect(depois.custoManutencaoCents).toBe(3000);
-		expect(depois.custoTotalCents).toBe(4260);
+		expect(depois.custoManutencaoCents).toBe(60);
+		expect(depois.custoTotalCents).toBe(1320);
 	});
 
 	it('recalcular duas vezes seguidas não move mais nada — a mudança é do horímetro, não do ato', () => {

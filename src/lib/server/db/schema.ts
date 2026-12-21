@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { check, index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const agora = sql`(unixepoch() * 1000)`;
 
@@ -117,7 +117,10 @@ export const afericao = sqliteTable('afericao', {
 	pesoLiquidoG: real('peso_liquido_g').notNull(),
 	dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora),
 	observacao: text('observacao')
-});
+}, (t) => [
+	// O saldo do rolo parte da última pesagem dele: busca por rolo, ordenada por data.
+	index('afericao_rolo_id_data_em_idx').on(t.roloId, t.dataEm)
+]);
 
 export const peca = sqliteTable('peca', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
@@ -199,7 +202,13 @@ export const impressao = sqliteTable('impressao', {
 	custoManutencaoCents: integer('custo_manutencao_cents').notNull().default(0),
 	custoTotalCents: integer('custo_total_cents').notNull().default(0),
 	criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora)
-});
+}, (t) => [
+	// Estoque do rolo e horímetro da impressora somam impressões por chave
+	// estrangeira a cada leitura; sem índice, cada soma varria a tabela inteira.
+	index('impressao_rolo_id_idx').on(t.roloId),
+	index('impressao_impressora_id_idx').on(t.impressoraId),
+	index('impressao_inicio_em_idx').on(t.inicioEm)
+]);
 
 export const manutencao = sqliteTable('manutencao', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
@@ -213,4 +222,4 @@ export const manutencao = sqliteTable('manutencao', {
 	custoCents: integer('custo_cents').notNull().default(0),
 	horimetroHoras: real('horimetro_horas').notNull().default(0),
 	dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora)
-});
+}, (t) => [index('manutencao_impressora_id_idx').on(t.impressoraId)]);

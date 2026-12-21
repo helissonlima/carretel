@@ -36,6 +36,13 @@
       "when": 1788645448757,
       "tag": "0004_filamentos_ativos_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797812672440,
+      "tag": "0005_indices_chaves_estrangeiras",
+      "breakpoints": true
     }
   ]
 }
