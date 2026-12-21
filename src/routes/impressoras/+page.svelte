@@ -14,6 +14,7 @@
 		VIDA_UTIL_PADRAO_HORAS,
 		escolhaDoModelo,
 		fotoDaImpressora,
+		trocarPelaGenerica,
 		podeSugerir,
 		type ModeloImpressora
 	} from '$lib/modelos-impressora';
@@ -291,7 +292,14 @@
 -->
 {#each data.impressoras as i (i.id)}
 	<article class="maquina" aria-labelledby="maquina-{i.id}">
-		<img class="maquina__figura" src={fotoDaImpressora(i.modelo)} alt="" width="640" height="640" />
+		<img
+			class="maquina__figura"
+			src={fotoDaImpressora(i.modelo)}
+			onerror={trocarPelaGenerica}
+			alt=""
+			width="640"
+			height="640"
+		/>
 		<div class="maquina__corpo">
 			<header class="faixa">
 				<h2 id="maquina-{i.id}">{i.nome}</h2>

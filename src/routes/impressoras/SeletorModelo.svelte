@@ -18,6 +18,7 @@
 		MODELOS_IMPRESSORA,
 		OUTRO_MODELO,
 		fotoDaImpressora,
+		trocarPelaGenerica,
 		modeloPorId,
 		nomeCompleto,
 		volumeTexto,
@@ -124,7 +125,8 @@
 		<img
 			class="ficha-modelo__foto"
 			src={fotoDaImpressora(escolhido.modelo)}
-			alt=""
+			onerror={trocarPelaGenerica}
+			alt="Foto da {nomeCompleto(escolhido)}"
 			width="640"
 			height="640"
 		/>

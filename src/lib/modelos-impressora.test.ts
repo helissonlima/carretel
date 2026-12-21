@@ -128,9 +128,25 @@ describe('ficha técnica', () => {
 });
 
 describe('fotoDaImpressora', () => {
-	it('cai na genérica quando o modelo não tem foto (a pasta ainda está vazia)', () => {
+	it('usa a foto oficial do fabricante quando não há foto local', () => {
+		expect(fotoDaImpressora('A1')).toBe('https://portal.bblmw.com/nav/product/A1.png');
+		expect(fotoDaImpressora('Bambu Lab A2L')).toMatch(
+			/^https:\/\/portal\.bblmw\.com\/nav\/product\/a2l/
+		);
 		for (const m of MODELOS_IMPRESSORA) {
-			if (!FOTOS_DISPONIVEIS.includes(m.id)) expect(fotoDaImpressora(m.modelo)).toBe(FOTO_GENERICA);
+			if (FOTOS_DISPONIVEIS.includes(m.id)) continue;
+			expect(fotoDaImpressora(m.modelo), m.id).toBe(m.fotoOficial ?? FOTO_GENERICA);
+		}
+	});
+
+	it('modelos fora de linha sem foto oficial caem na genérica', () => {
+		expect(fotoDaImpressora('P1P')).toBe(FOTO_GENERICA);
+		expect(fotoDaImpressora('Ender-3 S1 Pro')).toBe(FOTO_GENERICA);
+	});
+
+	it('foto oficial é sempre https', () => {
+		for (const m of MODELOS_IMPRESSORA) {
+			if (m.fotoOficial) expect(m.fotoOficial, m.id).toMatch(/^https:\/\//);
 		}
 	});
 

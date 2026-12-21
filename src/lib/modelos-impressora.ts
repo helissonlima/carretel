@@ -43,6 +43,13 @@ export interface ModeloImpressora {
 	 * em `FOTOS_DISPONIVEIS` — ver `fotoDaImpressora`.
 	 */
 	foto: string | null;
+	/**
+	 * Foto oficial do produto no site do fabricante (endereço `https://`), ou
+	 * `null` quando ele não publica mais uma. É exibida direto da origem, como
+	 * as fotos oficiais do catálogo de filamentos: o arquivo não é copiado para
+	 * o repositório. Sem internet, a `<img>` cai na genérica (`trocarPelaGenerica`).
+	 */
+	fotoOficial: string | null;
 }
 
 /** Os padrões do formulário de cadastro (e do servidor, quando o campo vem em branco). */
@@ -69,6 +76,14 @@ export const FOTOS_DISPONIVEIS: readonly string[] = [];
 /** Caminho padrão da foto de um modelo do catálogo. */
 const foto = (id: string) => `/midia/impressoras/${id}.webp`;
 
+/**
+ * Fotos de produto do site oficial da Bambu Lab (as do menu de produtos de
+ * bambulab.com), conferidas em 20/12/2026. A P1P saiu de linha e a página dela
+ * hoje mostra a P1S; a Creality tirou a Ender-3 S1 Pro de linha e não publica
+ * mais foto dela. Essas duas ficam com a genérica, ou com a foto local.
+ */
+const fotoBambu = (arquivo: string) => `https://portal.bblmw.com/nav/product/${arquivo}`;
+
 export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 	// Bambu Lab A1 mini: mesa 180×180, sem câmara. Medições ficam por volta de 70–80 W.
 	{
@@ -81,7 +96,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 80,
 		camaraFechada: false,
-		foto: foto('bambu-a1-mini')
+		foto: foto('bambu-a1-mini'),
+		fotoOficial: fotoBambu('A1mini.png')
 	},
 	// Bambu Lab A1: mesa 256×256, sem câmara. Medições ficam por volta de 90–100 W.
 	{
@@ -94,7 +110,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 100,
 		camaraFechada: false,
-		foto: foto('bambu-a1')
+		foto: foto('bambu-a1'),
+		fotoOficial: fotoBambu('A1.png')
 	},
 	// Bambu Lab A2L: versão grande da A1 (mesa 330×320 mm), fonte de até 1000 W.
 	// Lançamento recente, sem medições publicadas que bastem: 150 W é ESTIMATIVA,
@@ -109,7 +126,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 80,
 		camaraFechada: false,
-		foto: foto('bambu-a2l')
+		foto: foto('bambu-a2l'),
+		fotoOficial: fotoBambu('a2l-hl38wbwrmum.png')
 	},
 	// Bambu Lab P1P, P1S e X1C: mesa 256×256 (P1S e X1C fechadas). Medições
 	// imprimindo PLA ficam por volta de 100–120 W; a nominal (350 W ou mais) é pico.
@@ -123,7 +141,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 100,
 		camaraFechada: false,
-		foto: foto('bambu-p1p')
+		foto: foto('bambu-p1p'),
+		fotoOficial: null
 	},
 	{
 		id: 'bambu-p1s',
@@ -135,7 +154,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 100,
 		camaraFechada: true,
-		foto: foto('bambu-p1s')
+		foto: foto('bambu-p1s'),
+		fotoOficial: fotoBambu('P1S.png')
 	},
 	{
 		id: 'bambu-x1c',
@@ -147,7 +167,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 110,
 		camaraFechada: true,
-		foto: foto('bambu-x1c')
+		foto: foto('bambu-x1c'),
+		fotoOficial: fotoBambu('X1C.png')
 	},
 	// Creality Ender-3 S1 Pro: fonte de 350 W nominal; medições indicam ~70 W
 	// imprimindo PLA. 100 W deixa margem para mesa mais quente e ambiente frio.
@@ -161,7 +182,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		bicoMaxC: 300,
 		mesaMaxC: 110,
 		camaraFechada: false,
-		foto: foto('creality-ender-3-s1-pro')
+		foto: foto('creality-ender-3-s1-pro'),
+		fotoOficial: null
 	}
 ];
 
@@ -266,12 +288,24 @@ export function escolhaDoModelo(valor: string, outro = ''): { escolha: string; o
 /**
  * A foto de uma impressora pelo texto do modelo dela.
  *
- * Usa a foto do modelo quando ele está no catálogo E o arquivo existe (ver
- * `FOTOS_DISPONIVEIS`); em qualquer outro caso, a genérica.
+ * Na ordem: a foto local do modelo (quando o id está em `FOTOS_DISPONIVEIS`,
+ * para quem quer a própria foto ou usa o Carretel sem internet), a foto
+ * oficial do fabricante, e por fim a genérica.
  */
 export function fotoDaImpressora(modelo: string): string {
 	const m = modeloDoCatalogo(modelo);
-	return m?.foto && FOTOS_DISPONIVEIS.includes(m.id) ? m.foto : FOTO_GENERICA;
+	if (!m) return FOTO_GENERICA;
+	if (m.foto && FOTOS_DISPONIVEIS.includes(m.id)) return m.foto;
+	return m.fotoOficial ?? FOTO_GENERICA;
+}
+
+/**
+ * `onerror` das fotos de impressora: se a foto oficial não carregar (sem
+ * internet, endereço mudou), mostra a genérica em vez de um ícone quebrado.
+ */
+export function trocarPelaGenerica(evento: Event): void {
+	const img = evento.currentTarget as HTMLImageElement | null;
+	if (img && !img.src.endsWith(FOTO_GENERICA)) img.src = FOTO_GENERICA;
 }
 
 /** "256 × 256 × 256 mm". */

@@ -11,7 +11,7 @@
 	import FiguraRolo from './FiguraRolo.svelte';
 	import Icone from './Icone.svelte';
 	import RoloNaPrateleira from './RoloNaPrateleira.svelte';
-	import { fotoDaImpressora } from '$lib/modelos-impressora';
+	import { fotoDaImpressora, trocarPelaGenerica } from '$lib/modelos-impressora';
 	type Rolo = {
 		id: number;
 		codigo: string;
@@ -118,7 +118,14 @@
  posição esperando e passa a escolha para a prateleira logo abaixo.
 -->
 <section class="na-impressora folha ativacao-interativa" aria-labelledby="titulo-carregados">
-	<img class="na-impressora__maquina" src={fotoDaMaquina} alt="" width="640" height="640" />
+	<img
+		class="na-impressora__maquina"
+		src={fotoDaMaquina}
+		onerror={trocarPelaGenerica}
+		alt=""
+		width="640"
+		height="640"
+	/>
 	<div class="na-impressora__corpo">
 		<header class="faixa">
 			<h2 id="titulo-carregados">Na impressora</h2>
