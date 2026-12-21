@@ -8,6 +8,15 @@
 	import { centavosParaTexto } from '$lib/dinheiro';
 	import { erroDeCampo } from '$lib/erro-campo';
 	import { comUnidade, frase, reais } from '$lib/formato';
+	import {
+		MODELOS_IMPRESSORA,
+		POTENCIA_PADRAO_W,
+		VIDA_UTIL_PADRAO_HORAS,
+		buscarModelo,
+		nomeCompleto,
+		podeSugerir,
+		type ModeloImpressora
+	} from '$lib/modelos-impressora';
 
 	let { data, form } = $props();
 
@@ -41,7 +50,83 @@
 	const impedimento = $derived(
 		excluindo && (excluindo.dependentes.impressoes > 0 || excluindo.dependentes.manutencoes > 0)
 	);
+
+	// ── Catálogo de modelos ────────────────────────────────────────────────
+	// O `<datalist>` sozinho já oferece os modelos, com ou sem JavaScript. O
+	// pré-preenchimento da potência e da vida útil é melhoria: os campos seguem
+	// sem controle (`value` inicial), e o script só escreve neles quando
+	// `podeSugerir` deixa — vazio, no padrão, ou numa sugestão anterior que
+	// ninguém mexeu. Valor medido e digitado não é atropelado.
+	type ComCampo = Event & { currentTarget: HTMLInputElement };
+
+	const sugestoesPotencia = [...new Set(MODELOS_IMPRESSORA.map((m) => m.potenciaMediaW))];
+	const sugestoesVida = [...new Set(MODELOS_IMPRESSORA.map((m) => m.vidaUtilHoras))];
+
+	function sugerir(
+		form: HTMLFormElement,
+		nome: string,
+		valor: number,
+		padrao: number,
+		sugestoes: readonly number[]
+	) {
+		const campo = form.elements.namedItem(nome);
+		if (!(campo instanceof HTMLInputElement)) return;
+		if (podeSugerir(campo.value, padrao, sugestoes, campo.dataset.mexido === '1')) {
+			campo.value = String(valor);
+		}
+	}
+
+	function preencherDoModelo(campoModelo: HTMLInputElement) {
+		const m = buscarModelo(campoModelo.value);
+		const form = campoModelo.form;
+		if (!m || !form) return;
+		sugerir(form, 'potenciaMediaW', m.potenciaMediaW, POTENCIA_PADRAO_W, sugestoesPotencia);
+		sugerir(form, 'vidaUtilHoras', m.vidaUtilHoras, VIDA_UTIL_PADRAO_HORAS, sugestoesVida);
+	}
+
+	// Mexer à mão num número marca o campo: daí em diante só vazio ou padrão
+	// deixam o modelo sobrescrever. O marcador vive no próprio `<input>`, e some
+	// com ele (o formulário de edição é recriado a cada impressora) ou quando o
+	// formulário é limpo depois de salvar.
+	function marcarMexido(e: ComCampo) {
+		e.currentTarget.dataset.mexido = '1';
+	}
+	function desmarcarMexidos(e: Event) {
+		const form = e.currentTarget as HTMLFormElement;
+		for (const campo of form.querySelectorAll<HTMLInputElement>('input[data-mexido]')) {
+			delete campo.dataset.mexido;
+		}
+		if (form.id === 'form-nova') modeloDoCadastro = null;
+	}
+
+	// O modelo que está no campo agora, para a dica da potência. `null` é "não
+	// digitado nesta visita": vale o que a página trouxe (o eco de um erro, ou
+	// o que estava guardado).
+	let modeloDoCadastro = $state<string | null>(null);
+	let modeloDaEdicao = $state<{ id: number; texto: string } | null>(null);
+
+	const sugeridoNoCadastro = $derived(
+		buscarModelo(modeloDoCadastro ?? digitadoDoCadastro.modelo ?? '')
+	);
+	const sugeridoNaEdicao = $derived(
+		editando
+			? buscarModelo(
+					modeloDaEdicao?.id === editando.id
+						? modeloDaEdicao.texto
+						: (digitadoDaEdicao.modelo ?? editando.modelo)
+				)
+			: null
+	);
+
+	const dicaDaPotencia = (m: ModeloImpressora | null) =>
+		m ? `Média típica de uma ${nomeCompleto(m)}: ${m.potenciaMediaW} W (estimativa).` : undefined;
 </script>
+
+<datalist id="modelos-impressora">
+	{#each MODELOS_IMPRESSORA as m (m.modelo)}
+		<option value={m.modelo}>{nomeCompleto(m)}</option>
+	{/each}
+</datalist>
 
 <header class="topo">
 	<h1>Impressoras</h1>
@@ -94,99 +179,111 @@
 {#if editando}
 	<section class="folha" aria-labelledby="titulo-editar">
 		<h2 id="titulo-editar">Corrigir {editando.nome}</h2>
-		<form
-			class="crt-corpo"
-			method="POST"
-			action="?/editar&editar={editando.id}"
-			use:enhance={salvarESair(() => '/impressoras')}
-		>
-			<input type="hidden" name="id" value={editando.id} />
+		{#key editando.id}
+			<form
+				class="crt-corpo"
+				method="POST"
+				action="?/editar&editar={editando.id}"
+				use:enhance={salvarESair(() => '/impressoras')}
+				onreset={desmarcarMexidos}
+			>
+				<input type="hidden" name="id" value={editando.id} />
 
-			<div class="crt-grade" style="--crt-min: 220px">
-				<Entrada
-					rotulo="nome"
-					nome="nome"
-					required
-					value={digitadoDaEdicao.nome ?? editando.nome}
-					erro={erroDaEdicao}
-				/>
-				<Entrada
-					rotulo="modelo"
-					nome="modelo"
-					required
-					value={digitadoDaEdicao.modelo ?? editando.modelo}
-					erro={erroDaEdicao}
-				/>
-				<Entrada
-					rotulo="apelido na Bambu"
-					nome="apelidoBambu"
-					value={digitadoDaEdicao.apelidoBambu ?? editando.apelidoBambu ?? ''}
-					erro={erroDaEdicao}
-					dica="Reconhece a máquina na importação."
-				/>
-				<Entrada
-					rotulo="preço pago"
-					nome="preco"
-					inputmode="decimal"
-					required
-					value={digitadoDaEdicao.preco ?? centavosParaTexto(editando.precoCompraCents)}
-					erro={erroDaEdicao}
-					dica="Vira a depreciação. Use 0,00 se não souber."
-				/>
-				<Entrada
-					rotulo="vida útil (horas)"
-					nome="vidaUtilHoras"
-					type="number"
-					inputmode="numeric"
-					required
-					value={digitadoDaEdicao.vidaUtilHoras ?? editando.vidaUtilHoras}
-					erro={erroDaEdicao}
-				/>
-				<Entrada
-					rotulo="potência média (W)"
-					nome="potenciaMediaW"
-					type="number"
-					inputmode="numeric"
-					required
-					value={digitadoDaEdicao.potenciaMediaW ?? editando.potenciaMediaW}
-					erro={erroDaEdicao}
-				/>
-			</div>
+				<div class="crt-grade" style="--crt-min: 220px">
+					<Entrada
+						rotulo="nome"
+						nome="nome"
+						required
+						value={digitadoDaEdicao.nome ?? editando.nome}
+						erro={erroDaEdicao}
+					/>
+					<Entrada
+						rotulo="modelo"
+						nome="modelo"
+						required
+						value={digitadoDaEdicao.modelo ?? editando.modelo}
+						erro={erroDaEdicao}
+						list="modelos-impressora"
+						autocomplete="off"
+						oninput={(e: ComCampo) => {
+							if (editando) modeloDaEdicao = { id: editando.id, texto: e.currentTarget.value };
+							preencherDoModelo(e.currentTarget);
+						}}
+					/>
+					<Entrada
+						rotulo="apelido na Bambu"
+						nome="apelidoBambu"
+						value={digitadoDaEdicao.apelidoBambu ?? editando.apelidoBambu ?? ''}
+						erro={erroDaEdicao}
+						dica="Reconhece a máquina na importação."
+					/>
+					<Entrada
+						rotulo="preço pago"
+						nome="preco"
+						inputmode="decimal"
+						required
+						value={digitadoDaEdicao.preco ?? centavosParaTexto(editando.precoCompraCents)}
+						erro={erroDaEdicao}
+						dica="Vira a depreciação. Use 0,00 se não souber."
+					/>
+					<Entrada
+						rotulo="vida útil (horas)"
+						nome="vidaUtilHoras"
+						type="number"
+						inputmode="numeric"
+						required
+						value={digitadoDaEdicao.vidaUtilHoras ?? editando.vidaUtilHoras}
+						erro={erroDaEdicao}
+						oninput={marcarMexido}
+					/>
+					<Entrada
+						rotulo="potência média (W)"
+						nome="potenciaMediaW"
+						type="number"
+						inputmode="numeric"
+						required
+						value={digitadoDaEdicao.potenciaMediaW ?? editando.potenciaMediaW}
+						erro={erroDaEdicao}
+						dica={dicaDaPotencia(sugeridoNaEdicao)}
+						oninput={marcarMexido}
+					/>
+				</div>
 
-			<label class="crt-opcao">
-				<input type="checkbox" name="ativa" checked={editando.ativa} />
-				<span>Ativa</span>
-			</label>
-
-			<!--
-				O custo de cada impressão foi FIXADO no registro: corrigir o cadastro
-				conserta o futuro e deixa o passado como estava. A decisão é de quem
-				edita, caso a caso — erro de digitação pede recálculo, mudança real
-				de preço não.
-			-->
-			{#if editando.impressoes > 0}
 				<label class="crt-opcao">
-					<input type="checkbox" name="recalcular" />
-					<span>
-						Recalcular o custo {editando.impressoes === 1
-							? 'da impressão'
-							: `das ${editando.impressoes} impressões`} desta máquina
-						<small class="crt-dica">
-							Usa este cadastro, a tarifa e o horímetro de hoje. Marque para corrigir erro de
-							digitação; deixe em branco se o preço mudou de verdade.
-						</small>
-					</span>
+					<input type="checkbox" name="ativa" checked={editando.ativa} />
+					<span>Ativa</span>
 				</label>
-			{/if}
 
-			<div class="crt-acoes">
-				<button class="acao acao--sinal" type="submit">Salvar correção</button>
-				<a class="acao acao--fantasma" href="/impressoras">Cancelar</a>
-				<a class="acao acao--perigo acao--fim" href="/impressoras?excluir={editando.id}">
-					<Icone nome="excluir" tamanho={18} />Excluir
-				</a>
-			</div>
-		</form>
+				<!--
+					O custo de cada impressão foi FIXADO no registro: corrigir o cadastro
+					conserta o futuro e deixa o passado como estava. A decisão é de quem
+					edita, caso a caso — erro de digitação pede recálculo, mudança real
+					de preço não.
+				-->
+				{#if editando.impressoes > 0}
+					<label class="crt-opcao">
+						<input type="checkbox" name="recalcular" />
+						<span>
+							Recalcular o custo {editando.impressoes === 1
+								? 'da impressão'
+								: `das ${editando.impressoes} impressões`} desta máquina
+							<small class="crt-dica">
+								Usa este cadastro, a tarifa e o horímetro de hoje. Marque para corrigir erro de
+								digitação; deixe em branco se o preço mudou de verdade.
+							</small>
+						</span>
+					</label>
+				{/if}
+
+				<div class="crt-acoes">
+					<button class="acao acao--sinal" type="submit">Salvar correção</button>
+					<a class="acao acao--fantasma" href="/impressoras">Cancelar</a>
+					<a class="acao acao--perigo acao--fim" href="/impressoras?excluir={editando.id}">
+						<Icone nome="excluir" tamanho={18} />Excluir
+					</a>
+				</div>
+			</form>
+		{/key}
 	</section>
 {/if}
 
@@ -265,7 +362,14 @@
 
 <details class="folha recolhivel" id="nova" open={!!erroDoCadastro || data.impressoras.length === 0}>
 	<summary><Icone nome="registrar" tamanho={18} />Cadastrar impressora</summary>
-	<form class="crt-corpo" method="POST" action="?/criar" use:enhance>
+	<form
+		class="crt-corpo"
+		id="form-nova"
+		method="POST"
+		action="?/criar"
+		use:enhance
+		onreset={desmarcarMexidos}
+	>
 		<div class="crt-grade" style="--crt-min: 220px">
 			<Entrada
 				rotulo="nome"
@@ -281,7 +385,13 @@
 				required
 				value={digitadoDoCadastro.modelo ?? ''}
 				erro={erroDoCadastro}
-				placeholder="A1, P1S, X1C"
+				placeholder="A1, P1S, Ender-3 S1 Pro"
+				list="modelos-impressora"
+				autocomplete="off"
+				oninput={(e: ComCampo) => {
+					modeloDoCadastro = e.currentTarget.value;
+					preencherDoModelo(e.currentTarget);
+				}}
 			/>
 			<Entrada
 				rotulo="apelido na Bambu"
@@ -304,18 +414,20 @@
 				nome="vidaUtilHoras"
 				type="number"
 				inputmode="numeric"
-				value={digitadoDoCadastro.vidaUtilHoras ?? '5000'}
+				value={digitadoDoCadastro.vidaUtilHoras ?? String(VIDA_UTIL_PADRAO_HORAS)}
 				erro={erroDoCadastro}
 				dica="Com o preço, vira a depreciação por hora."
+				oninput={marcarMexido}
 			/>
 			<Entrada
 				rotulo="potência média (W)"
 				nome="potenciaMediaW"
 				type="number"
 				inputmode="numeric"
-				value={digitadoDoCadastro.potenciaMediaW ?? '100'}
+				value={digitadoDoCadastro.potenciaMediaW ?? String(POTENCIA_PADRAO_W)}
 				erro={erroDoCadastro}
-				dica="Vira o custo de energia."
+				dica={`Vira o custo de energia.${sugeridoNoCadastro ? ' ' + dicaDaPotencia(sugeridoNoCadastro) : ''}`}
+				oninput={marcarMexido}
 			/>
 		</div>
 		<div class="crt-acoes">
