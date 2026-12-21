@@ -40,14 +40,16 @@ export function normalizarFinalidade(bruto: FormDataEntryValue | string | null):
  * usuário troca num clique; errar para o outro custa a sugestão inteira.
  */
 export function chaveDePeca(nome: string): string {
-	return nome
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/gu, '')
-		.toLowerCase()
-		// `.gcode.3mf` sai em duas passadas — por isso o `+` no fim.
-		.replace(/(\.(3mf|gcode|stl|step|obj))+$/g, '')
-		.replace(/\s+/g, ' ')
-		.trim();
+	return (
+		nome
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/gu, '')
+			.toLowerCase()
+			// `.gcode.3mf` sai em duas passadas — por isso o `+` no fim.
+			.replace(/(\.(3mf|gcode|stl|step|obj))+$/g, '')
+			.replace(/\s+/g, ' ')
+			.trim()
+	);
 }
 
 interface RegistroDeFinalidade {
@@ -67,9 +69,7 @@ interface RegistroDeFinalidade {
  * Entre finalidades de verdade, ganha a mais frequente; no empate, a mais
  * recente, que é a intenção mais atual sobre aquela peça.
  */
-export function resumirFinalidades(
-	registros: RegistroDeFinalidade[]
-): Map<string, Finalidade> {
+export function resumirFinalidades(registros: RegistroDeFinalidade[]): Map<string, Finalidade> {
 	const contagem = new Map<string, Map<Finalidade, { vezes: number; ultima: number }>>();
 
 	for (const r of registros) {

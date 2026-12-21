@@ -45,18 +45,48 @@ function semear(opcoes: { pesagemG?: number | null; depois?: number[] } = {}) {
 	db.insert(schema.config).values({ id: 1, tarifaKwhCents: 100 }).run();
 	impressoraId = db
 		.insert(schema.impressora)
-		.values({ nome: 'Impressora de teste', modelo: 'Modelo fictício', precoCompraCents: 300_000, vidaUtilHoras: 6000, potenciaMediaW: 120 })
+		.values({
+			nome: 'Impressora de teste',
+			modelo: 'Modelo fictício',
+			precoCompraCents: 300_000,
+			vidaUtilHoras: 6000,
+			potenciaMediaW: 120
+		})
 		.returning()
 		.get().id;
 	roloId = db
 		.insert(schema.rolo)
-		.values({ codigo: 'TESTE-PLA-CINZA', marca: 'Marca de teste', material: 'PLA', cor: 'Cinza', corHex: '#7C8798', densidade: 1.24, precoPagoCents: 10_000, pesoLiquidoInicialG: 1000, pesoCarretelG: 250, status: 'aberto' })
+		.values({
+			codigo: 'TESTE-PLA-CINZA',
+			marca: 'Marca de teste',
+			material: 'PLA',
+			cor: 'Cinza',
+			corHex: '#7C8798',
+			densidade: 1.24,
+			precoPagoCents: 10_000,
+			pesoLiquidoInicialG: 1000,
+			pesoCarretelG: 250,
+			status: 'aberto'
+		})
 		.returning()
 		.get().id;
 	const pesagemG = opcoes.pesagemG === undefined ? 700 : opcoes.pesagemG;
-	if (pesagemG !== null) db.insert(schema.afericao).values({ roloId, pesoLiquidoG: pesagemG, dataEm: new Date(PESAGEM) }).run();
+	if (pesagemG !== null)
+		db.insert(schema.afericao)
+			.values({ roloId, pesoLiquidoG: pesagemG, dataEm: new Date(PESAGEM) })
+			.run();
 	(opcoes.depois ?? [40, 20]).forEach((gramas, n) =>
-		registrarImpressao(db, { nomeLivre: `Peça anterior ${n + 1}`, impressoraId, roloId, inicioEm: PESAGEM + (n + 1) * DIA, duracaoS: 1800, gramas, status: 'sucesso', finalidade: 'estudio', origem: 'manual' })
+		registrarImpressao(db, {
+			nomeLivre: `Peça anterior ${n + 1}`,
+			impressoraId,
+			roloId,
+			inicioEm: PESAGEM + (n + 1) * DIA,
+			duracaoS: 1800,
+			gramas,
+			status: 'sucesso',
+			finalidade: 'estudio',
+			origem: 'manual'
+		})
 	);
 }
 
@@ -79,13 +109,24 @@ async function registrar(valores: Record<string, string>) {
 	const form = new FormData();
 	form.set(CAMPO_ENVIO, novoEnvio());
 	for (const [k, v] of Object.entries(valores)) form.set(k, v);
-	const request = new Request('http://localhost/impressoes/nova?/criar', { method: 'POST', body: form });
+	const request = new Request('http://localhost/impressoes/nova?/criar', {
+		method: 'POST',
+		body: form
+	});
 	const r = (await nova.actions.criar!({ request } as never)) as { sucesso?: boolean };
 	expect(r.sucesso).toBe(true);
 	return estoqueDoRolo(db, roloId).restanteG;
 }
 
-const base = () => ({ nomeLivre: 'Suporte de teste', impressoraId: String(impressoraId), roloId: String(roloId), gramas: '50', duracao: '1:30', status: 'sucesso', finalidade: 'estudio' });
+const base = () => ({
+	nomeLivre: 'Suporte de teste',
+	impressoraId: String(impressoraId),
+	roloId: String(roloId),
+	gramas: '50',
+	duracao: '1:30',
+	status: 'sucesso',
+	finalidade: 'estudio'
+});
 
 describe('conferência do registro: a prévia do saldo segue a regra do servidor', () => {
 	beforeEach(() => semear());

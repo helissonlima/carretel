@@ -303,8 +303,7 @@ export function normalizarTarefa(bruto: unknown): TarefaNuvem | null {
 	const gramas = numero(t.weight) ?? gramasAms;
 
 	const comprimentoBruto = numero(t.length);
-	const comprimentoCm =
-		comprimentoBruto !== null && comprimentoBruto > 0 ? comprimentoBruto : null;
+	const comprimentoCm = comprimentoBruto !== null && comprimentoBruto > 0 ? comprimentoBruto : null;
 
 	// `costTime` é lido AQUI e em nenhum outro lugar do arquivo. Ver o campo
 	// `tempoEstimadoS`: ele é denominador de proporção, não duração.
@@ -322,8 +321,7 @@ export function normalizarTarefa(bruto: unknown): TarefaNuvem | null {
 		problema = 'ainda está imprimindo; importe quando terminar';
 	} else if (status === null) {
 		problema = `status ${statusBruto ?? '?'} desconhecido (nem concluída nem abortada)`;
-	}
-	else if (inicioEm === null) problema = 'sem início registrado';
+	} else if (inicioEm === null) problema = 'sem início registrado';
 	else if (fimEm === null) problema = 'sem término registrado; provavelmente ainda rodando';
 	else if (duracaoS === null) problema = 'intervalo inválido: o término vem antes do início';
 	// Peso negativo é veneno silencioso: o motor de CUSTO satura em zero, mas o
@@ -331,7 +329,8 @@ export function normalizarTarefa(bruto: unknown): TarefaNuvem | null {
 	// barra de restante passa a mentir para cima. Peso zero é o outro lado da
 	// mesma moeda: uma impressão que não custa nada e não consome nada, que só
 	// serve para poluir a taxa de sucesso e o horímetro.
-	else if (gramas < 0) problema = `peso negativo (${gramas} g); a nuvem devolveu um número impossível`;
+	else if (gramas < 0)
+		problema = `peso negativo (${gramas} g); a nuvem devolveu um número impossível`;
 	else if (gramas === 0) problema = 'peso zero; não dá para calcular custo nem debitar estoque';
 
 	// Multimaterial não é defeito da nuvem, é limite do nosso modelo: `impressao`

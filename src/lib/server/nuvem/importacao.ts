@@ -452,15 +452,18 @@ export function importarTarefas(db: Db, entradas: EntradaImportacao[]): Resultad
  * atribuído) não é uma importação: carimbar a data nesse caso faz a tela de
  * Config afirmar que o histórico está em dia quando ele não está.
  */
-export function marcarImportacao(db: Db, resultado: ResultadoImportacao, agora = new Date()): boolean {
+export function marcarImportacao(
+	db: Db,
+	resultado: ResultadoImportacao,
+	agora = new Date()
+): boolean {
 	if (resultado.gravadas === 0) return false;
 	db.update(schema.config).set({ ultimaImportacaoEm: agora }).where(eq(schema.config.id, 1)).run();
 	return true;
 }
 
 export type ResultadoExclusao =
-	| { ok: true; taskId: string | null; nome: string }
-	| { ok: false; erro: string };
+	{ ok: true; taskId: string | null; nome: string } | { ok: false; erro: string };
 
 /**
  * Apaga uma impressão importada da nuvem, liberando o `taskIdNuvem` para ser

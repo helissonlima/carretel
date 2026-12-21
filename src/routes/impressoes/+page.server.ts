@@ -118,7 +118,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 	const impressoes = await Promise.all(
 		linhas.map(async ({ imagemPath, ...i }) => ({
 			...i,
-			filamento: rolosDoFiltro.find(r => r.id === i.roloId) ?? null,
+			filamento: rolosDoFiltro.find((r) => r.id === i.roloId) ?? null,
 			temImagem: (await resolverImagem(imagemPath)).ok
 		}))
 	);
@@ -175,20 +175,32 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 };
 
 export const actions: Actions = {
- filamentoEmLote: async ({request}) => {
-  const form = await request.formData();
-  const ids = form.getAll(form.get('escopo') === 'todas' ? 'listada' : 'marcada').map(v => Number(String(v)));
-  const roloId = Number(form.get('roloLote'));
-  const recalcular = form.get('recalcularLote') === 'on';
-  const eco = {idsFilamentoLote:ids.filter(Number.isSafeInteger),roloFilamentoLote:String(form.get('roloLote') ?? ''),recalcularFilamentoLote:recalcular};
-  try {
-   const r = atribuirFilamentoEmLote(db,ids,roloId,recalcular);
-   if(!r.ok) return fail(400,{erroFilamentoLote:r.erro,...eco});
-   return {sucessoFilamentoLote:`${r.alteradas} ${r.alteradas === 1 ? 'impressão alterada' : 'impressões alteradas'}. ${r.jaUsavam ? `${r.jaUsavam} já usavam este filamento. ` : ''}${recalcular ? 'Custos das alteradas recalculados.' : 'Custos registrados preservados.'}`};
-  } catch {
-   return fail(500,{erroFilamentoLote:'Não foi possível aplicar o lote. Nenhuma impressão foi alterada. Tente novamente.',...eco});
-  }
- },
+	filamentoEmLote: async ({ request }) => {
+		const form = await request.formData();
+		const ids = form
+			.getAll(form.get('escopo') === 'todas' ? 'listada' : 'marcada')
+			.map((v) => Number(String(v)));
+		const roloId = Number(form.get('roloLote'));
+		const recalcular = form.get('recalcularLote') === 'on';
+		const eco = {
+			idsFilamentoLote: ids.filter(Number.isSafeInteger),
+			roloFilamentoLote: String(form.get('roloLote') ?? ''),
+			recalcularFilamentoLote: recalcular
+		};
+		try {
+			const r = atribuirFilamentoEmLote(db, ids, roloId, recalcular);
+			if (!r.ok) return fail(400, { erroFilamentoLote: r.erro, ...eco });
+			return {
+				sucessoFilamentoLote: `${r.alteradas} ${r.alteradas === 1 ? 'impressão alterada' : 'impressões alteradas'}. ${r.jaUsavam ? `${r.jaUsavam} já usavam este filamento. ` : ''}${recalcular ? 'Custos das alteradas recalculados.' : 'Custos registrados preservados.'}`
+			};
+		} catch {
+			return fail(500, {
+				erroFilamentoLote:
+					'Não foi possível aplicar o lote. Nenhuma impressão foi alterada. Tente novamente.',
+				...eco
+			});
+		}
+	},
 
 	criar: async ({ request }) => {
 		const form = await request.formData();
@@ -301,11 +313,7 @@ export const actions: Actions = {
 		// resultado mostrar o que acabou de acontecer com números do banco, e
 		// não com uma conta refeita no navegador: nada aqui muda o que é gravado
 		// nem como o custo é calculado.
-		const roloDoRegistro = db
-			.select()
-			.from(schema.rolo)
-			.where(eq(schema.rolo.id, roloId))
-			.get();
+		const roloDoRegistro = db.select().from(schema.rolo).where(eq(schema.rolo.id, roloId)).get();
 		const antes = saldoEParcelasDoRolo(db, roloId);
 
 		const registro = registrarImpressao(db, {

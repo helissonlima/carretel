@@ -12,8 +12,12 @@ const post = (headers: Record<string, string>, metodo = 'POST') =>
 // origem, e qualquer página aberta na mesma rede podia apagar dados.
 describe('origemPermitida', () => {
 	it('recusa formulário enviado por outro site', () => {
-		expect(origemPermitida(post({ host: '192.168.0.10:3000', origin: 'http://malicioso.example' }))).toBe(false);
-		expect(origemPermitida(post({ host: '192.168.0.10:3000', 'sec-fetch-site': 'cross-site' }))).toBe(false);
+		expect(
+			origemPermitida(post({ host: '192.168.0.10:3000', origin: 'http://malicioso.example' }))
+		).toBe(false);
+		expect(
+			origemPermitida(post({ host: '192.168.0.10:3000', 'sec-fetch-site': 'cross-site' }))
+		).toBe(false);
 	});
 
 	it('aceita qualquer nome da máquina, desde que seja o mesmo que recebeu', () => {

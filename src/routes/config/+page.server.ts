@@ -3,7 +3,12 @@ import { eq } from 'drizzle-orm';
 import { db, schema } from '$lib/server/db';
 import { textoParaCentavosPositivo } from '$lib/dinheiro';
 import { lerConfig } from '$lib/server/repo';
-import { CAMINHO_CATALOGO, estadoDoCatalogo, gerarCatalogo, itensDaBiblioteca } from '$lib/server/catalogo-arquivo';
+import {
+	CAMINHO_CATALOGO,
+	estadoDoCatalogo,
+	gerarCatalogo,
+	itensDaBiblioteca
+} from '$lib/server/catalogo-arquivo';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -13,10 +18,10 @@ export const load: PageServerLoad = async () => {
 	// que existe e desde quando.
 	const { tokenNuvem, ...semSegredo } = cfg;
 	const estado = estadoDoCatalogo();
- const biblioteca = itensDaBiblioteca();
+	const biblioteca = itensDaBiblioteca();
 	return {
 		config: semSegredo,
-  biblioteca: {itens:biblioteca.length,marcas:new Set(biblioteca.map(i=>i.marca)).size},
+		biblioteca: { itens: biblioteca.length, marcas: new Set(biblioteca.map((i) => i.marca)).size },
 		temTokenNuvem: Boolean(tokenNuvem && tokenNuvem.trim()),
 		ultimaImportacaoEm: cfg.ultimaImportacaoEm ? cfg.ultimaImportacaoEm.getTime() : null,
 		catalogo: {
@@ -107,10 +112,7 @@ export const actions: Actions = {
 		const token = String(form.get('tokenNuvem') ?? '').trim();
 
 		if (form.get('remover') === 'on') {
-			db.update(schema.config)
-				.set({ tokenNuvem: null })
-				.where(eq(schema.config.id, 1))
-				.run();
+			db.update(schema.config).set({ tokenNuvem: null }).where(eq(schema.config.id, 1)).run();
 			return { sucesso: true, avisoToken: 'token removido' };
 		}
 

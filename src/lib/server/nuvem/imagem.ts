@@ -53,7 +53,10 @@ function extensaoDe(url: string, contentType: string | null): string {
 }
 
 /** O corpo da resposta, ou `null` assim que passar de `maxBytes` (e para de ler). */
-export async function lerAteLimite(resposta: Response, maxBytes: number): Promise<Uint8Array | null> {
+export async function lerAteLimite(
+	resposta: Response,
+	maxBytes: number
+): Promise<Uint8Array | null> {
 	if (!resposta.body) return new Uint8Array(await resposta.arrayBuffer());
 	const leitor = resposta.body.getReader();
 	const partes: Uint8Array[] = [];
@@ -110,7 +113,10 @@ export async function baixarCapa(
 		const bytes = await lerAteLimite(resposta, maxBytes);
 		if (!bytes) return null;
 
-		const relativo = join('nuvem', `${nome}.${extensaoDe(url, resposta.headers.get('content-type'))}`);
+		const relativo = join(
+			'nuvem',
+			`${nome}.${extensaoDe(url, resposta.headers.get('content-type'))}`
+		);
 		const absoluto = join(dir, relativo);
 		await mkdir(dirname(absoluto), { recursive: true });
 		await writeFile(absoluto, bytes);

@@ -86,7 +86,12 @@ const SILK: ItemCatalogo = {
 	corHex: '#0A2989'
 };
 
-const SILK_MAIS: ItemCatalogo = { ...SILK, id: '13604', material: 'PLA Silk+', codigoBambu: 'GFA06' };
+const SILK_MAIS: ItemCatalogo = {
+	...SILK,
+	id: '13604',
+	material: 'PLA Silk+',
+	codigoBambu: 'GFA06'
+};
 
 const catalogoValido: Catalogo = {
 	fonte: 'bambulab/BambuStudio · resources/profiles/BBL/filament',
@@ -233,51 +238,101 @@ describe('busca sobre a fixture', () => {
 });
 
 it('aceita biblioteca OFD sem código Bambu e temperaturas desconhecidas', () => {
- const item = { ...GFA00, fonteCatalogo: 'ofd', codigoBambu: '', tempBico: null, tempMesa: null };
- expect(validarCatalogo({ fonte: 'OFD', licencaFonte: 'CC0', commit: 'a'.repeat(40), geradoEm: '2026-09-05', itens: [item] }).ok).toBe(true);
+	const item = { ...GFA00, fonteCatalogo: 'ofd', codigoBambu: '', tempBico: null, tempMesa: null };
+	expect(
+		validarCatalogo({
+			fonte: 'OFD',
+			licencaFonte: 'CC0',
+			commit: 'a'.repeat(40),
+			geradoEm: '2026-09-05',
+			itens: [item]
+		}).ok
+	).toBe(true);
 });
 
 it('aceita curadoria oficial com densidade estimada explicitamente sinalizada', () => {
- const item = { ...GFA00, fonteCatalogo: 'manual', fonteUrl: 'https://shop.multfila.com.br/produtos/pla/', densidadeEstimada: true, codigoBambu: '', tempBico: null, tempMesa: null };
- expect(validarCatalogo({ fonte: 'Curadoria', licencaFonte: 'Fontes oficiais', commit: 'a'.repeat(40), geradoEm: '2026-09-05', itens: [item] }).ok).toBe(true);
+	const item = {
+		...GFA00,
+		fonteCatalogo: 'manual',
+		fonteUrl: 'https://shop.multfila.com.br/produtos/pla/',
+		densidadeEstimada: true,
+		codigoBambu: '',
+		tempBico: null,
+		tempMesa: null
+	};
+	expect(
+		validarCatalogo({
+			fonte: 'Curadoria',
+			licencaFonte: 'Fontes oficiais',
+			commit: 'a'.repeat(40),
+			geradoEm: '2026-09-05',
+			itens: [item]
+		}).ok
+	).toBe(true);
 });
 
-it.each([{ codigosCorBambu: {} }, { codigosCorBambu: [123] }, { corAlias: 3 }, { densidadeEstimada: 'false' }, { fonteCatalogo: 'desconhecida' }])('recusa metadados malformados que quebrariam a biblioteca: %j', (campos) => {
- expect(validarCatalogo({ fonte: 'teste', licencaFonte: 'teste', commit: 'a'.repeat(40), geradoEm: '2026-09-05', itens: [{ ...PRETO, ...campos }] }).ok).toBe(false);
+it.each([
+	{ codigosCorBambu: {} },
+	{ codigosCorBambu: [123] },
+	{ corAlias: 3 },
+	{ densidadeEstimada: 'false' },
+	{ fonteCatalogo: 'desconhecida' }
+])('recusa metadados malformados que quebrariam a biblioteca: %j', (campos) => {
+	expect(
+		validarCatalogo({
+			fonte: 'teste',
+			licencaFonte: 'teste',
+			commit: 'a'.repeat(40),
+			geradoEm: '2026-09-05',
+			itens: [{ ...PRETO, ...campos }]
+		}).ok
+	).toBe(false);
 });
 
 describe('imagens do catálogo: https de terceiro ou arquivo da própria instalação', () => {
- const catalogoCom = (campos: Record<string, unknown>) => validarCatalogo({ fonte: 'teste', licencaFonte: 'teste', commit: 'a'.repeat(40), geradoEm: '2026-09-05', itens: [{ ...PRETO, ...campos }] });
+	const catalogoCom = (campos: Record<string, unknown>) =>
+		validarCatalogo({
+			fonte: 'teste',
+			licencaFonte: 'teste',
+			commit: 'a'.repeat(40),
+			geradoEm: '2026-09-05',
+			itens: [{ ...PRETO, ...campos }]
+		});
 
- it('aceita a imagem e o logotipo no caminho local do contrato', () => {
-  expect(catalogoCom({ imagemUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(true);
-  expect(catalogoCom({ logoUrl: '/midia/catalogo/marca-demo.png' }).ok).toBe(true);
- });
+	it('aceita a imagem e o logotipo no caminho local do contrato', () => {
+		expect(catalogoCom({ imagemUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(true);
+		expect(catalogoCom({ logoUrl: '/midia/catalogo/marca-demo.png' }).ok).toBe(true);
+	});
 
- it('continua aceitando https, como antes', () => {
-  expect(catalogoCom({ imagemUrl: 'https://loja.exemplo.invalid/rolo.jpg', logoUrl: 'https://loja.exemplo.invalid/logo.png' }).ok).toBe(true);
- });
+	it('continua aceitando https, como antes', () => {
+		expect(
+			catalogoCom({
+				imagemUrl: 'https://loja.exemplo.invalid/rolo.jpg',
+				logoUrl: 'https://loja.exemplo.invalid/logo.png'
+			}).ok
+		).toBe(true);
+	});
 
- it.each([
-  'demo-pla-cinza.webp',
-  './demo-pla-cinza.webp',
-  '/demo-pla-cinza.webp',
-  '/midia/catalogo/../../etc/passwd',
-  '/midia/catalogo/pasta/demo.webp',
-  '/midia/catalogo/demo.svg',
-  '/midia/rolo/n1-corpo.webp',
-  '//exemplo.invalid/midia/catalogo/a.png',
-  'http://loja.exemplo.invalid/rolo.jpg',
-  'javascript:alert(1)',
-  ''
- ])('recusa imagem em %j', (valor) => {
-  expect(catalogoCom({ imagemUrl: valor }).ok).toBe(false);
-  expect(catalogoCom({ logoUrl: valor }).ok).toBe(false);
- });
+	it.each([
+		'demo-pla-cinza.webp',
+		'./demo-pla-cinza.webp',
+		'/demo-pla-cinza.webp',
+		'/midia/catalogo/../../etc/passwd',
+		'/midia/catalogo/pasta/demo.webp',
+		'/midia/catalogo/demo.svg',
+		'/midia/rolo/n1-corpo.webp',
+		'//exemplo.invalid/midia/catalogo/a.png',
+		'http://loja.exemplo.invalid/rolo.jpg',
+		'javascript:alert(1)',
+		''
+	])('recusa imagem em %j', (valor) => {
+		expect(catalogoCom({ imagemUrl: valor }).ok).toBe(false);
+		expect(catalogoCom({ logoUrl: valor }).ok).toBe(false);
+	});
 
- it('link de produto e de fonte continuam exigindo https: caminho local não é link para fora', () => {
-  expect(catalogoCom({ produtoUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(false);
-  expect(catalogoCom({ fonteUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(false);
-  expect(catalogoCom({ produtoUrl: 'https://loja.exemplo.invalid/produto' }).ok).toBe(true);
- });
+	it('link de produto e de fonte continuam exigindo https: caminho local não é link para fora', () => {
+		expect(catalogoCom({ produtoUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(false);
+		expect(catalogoCom({ fonteUrl: '/midia/catalogo/demo-pla-cinza.webp' }).ok).toBe(false);
+		expect(catalogoCom({ produtoUrl: 'https://loja.exemplo.invalid/produto' }).ok).toBe(true);
+	});
 });

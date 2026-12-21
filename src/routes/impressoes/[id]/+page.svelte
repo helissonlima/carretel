@@ -103,18 +103,24 @@
 	// O `form` é a união do que TODAS as actions desta rota devolvem, e as de
 	// exclusão não têm `valores`. A leitura é estreita de propósito.
 	const d = $derived(
-		((form as unknown as { valores?: Record<string, string> } | null)?.valores ??
-			{}) as Record<string, string>
+		((form as unknown as { valores?: Record<string, string> } | null)?.valores ?? {}) as Record<
+			string,
+			string
+		>
 	);
 </script>
 
 <header class="topo topo--peca">
 	<a class="voltar" href="/impressoes"><Icone nome="voltar" tamanho={16} />Impressões</a>
 	<h1>{i.nomeLivre}</h1>
-	<span class="topo__estado"><Estado estado={ESTADO_DA_IMPRESSAO[i.status]} nome={i.status} /></span>
+	<span class="topo__estado">
+		<Estado estado={ESTADO_DA_IMPRESSAO[i.status]} nome={i.status} />
+	</span>
 	{#if !editando}
 		<div class="topo__acoes">
-			<a class="acao" href="/impressoes/{i.id}?editar"><Icone nome="editar" tamanho={18} />Editar</a>
+			<a class="acao" href="/impressoes/{i.id}?editar">
+				<Icone nome="editar" tamanho={18} />Editar
+			</a>
 		</div>
 	{/if}
 </header>
@@ -175,10 +181,12 @@
 				{:else if podeColorir}
 					{origemDaCapa}.
 				{:else if !data.rolo}
-					{origemDaCapa}. <a class="crt-link" href="/impressoes/{i.id}?editar">Associar um filamento</a> mostra
-					a peça na cor dele.
+					{origemDaCapa}.
+					<a class="crt-link" href="/impressoes/{i.id}?editar">Associar um filamento</a> mostra a peça
+					na cor dele.
 				{:else if !data.rolo.corHex}
-					{origemDaCapa}. <a class="crt-link" href="/rolos?editar={data.rolo.id}">Cadastrar a cor do filamento</a>
+					{origemDaCapa}.
+					<a class="crt-link" href="/rolos?editar={data.rolo.id}">Cadastrar a cor do filamento</a>
 					mostra a peça nessa cor.
 				{:else}
 					{origemDaCapa}. Imagem com várias cores ou com fundo fica como veio.
@@ -213,13 +221,15 @@
 			<section class="folha confirmar" aria-labelledby="titulo-excluir">
 				<h2 id="titulo-excluir">Excluir esta impressão?</h2>
 				<p>
-					Ela sai do histórico e do horímetro da máquina, e o saldo do rolo é refeito sem ela. Não dá
-					para desfazer.
+					Ela sai do histórico e do horímetro da máquina, e o saldo do rolo é refeito sem ela. Não
+					dá para desfazer.
 				</p>
 				<div class="crt-acoes">
 					<form method="POST" action="?/excluir" use:enhance>
 						<input type="hidden" name="confirmar" value="1" />
-						<button class="acao acao--perigo" type="submit"><Icone nome="excluir" tamanho={18} />Excluir impressão</button>
+						<button class="acao acao--perigo" type="submit">
+							<Icone nome="excluir" tamanho={18} />Excluir impressão
+						</button>
 					</form>
 					<a class="acao acao--fantasma" href="/impressoes/{i.id}">Manter</a>
 				</div>
@@ -236,7 +246,13 @@
 					use:enhance={salvarESair(() => `/impressoes/${i.id}`)}
 				>
 					<div class="crt-grade" style="--crt-min: 210px">
-						<Entrada rotulo="peça" nome="nomeLivre" required value={d.nomeLivre ?? i.nomeLivre} {erro} />
+						<Entrada
+							rotulo="peça"
+							nome="nomeLivre"
+							required
+							value={d.nomeLivre ?? i.nomeLivre}
+							{erro}
+						/>
 
 						<Escolha
 							rotulo="impressora"
@@ -246,13 +262,21 @@
 							{erro}
 						>
 							{#each data.impressoras as im (im.id)}
-								<option value={im.id} selected={(d.impressoraId ?? String(i.impressoraId)) === String(im.id)}>
+								<option
+									value={im.id}
+									selected={(d.impressoraId ?? String(i.impressoraId)) === String(im.id)}
+								>
 									{im.nome}
 								</option>
 							{/each}
 						</Escolha>
 
-						<SeletorFilamento rolos={data.rolos} value={d.roloId ?? String(i.roloId)} required {erro} />
+						<SeletorFilamento
+							rolos={data.rolos}
+							value={d.roloId ?? String(i.roloId)}
+							required
+							{erro}
+						/>
 
 						<Entrada
 							rotulo="início"
@@ -294,7 +318,9 @@
 						/>
 						<Escolha rotulo="finalidade" nome="finalidade" {erro}>
 							{#each FINALIDADES as f (f)}
-								<option value={f} selected={f === (d.finalidade ?? i.finalidade)}>{inicial(FINALIDADE[f])}</option>
+								<option value={f} selected={f === (d.finalidade ?? i.finalidade)}>
+									{inicial(FINALIDADE[f])}
+								</option>
 							{/each}
 						</Escolha>
 						<Entrada
@@ -338,8 +364,8 @@
 						<span>
 							Recalcular o custo com os valores de hoje
 							<small class="crt-dica">
-								Usa o preço atual do rolo e da máquina, a tarifa e o horímetro de agora. Sem marcar, o
-								custo fica como foi registrado.
+								Usa o preço atual do rolo e da máquina, a tarifa e o horímetro de agora. Sem marcar,
+								o custo fica como foi registrado.
 							</small>
 						</span>
 					</label>
@@ -374,14 +400,18 @@
 							<li>
 								<Icone nome={p.icone} tamanho={20} />
 								<span>{p.nome}</span>
-								<span class="barra" aria-hidden="true"><span style:width="{(p.cents / soma) * 100}%"></span></span>
+								<span class="barra" aria-hidden="true">
+									<span style:width="{(p.cents / soma) * 100}%"></span>
+								</span>
 								<strong>{reais(p.cents)}</strong>
 								<small>{numero((p.cents / soma) * 100, 0)}%</small>
 							</li>
 						{/each}
 					</ul>
 				{/if}
-				<p class="nota">Valor fixado no registro. Editar permite recalcular com os preços de hoje.</p>
+				<p class="nota">
+					Valor fixado no registro. Editar permite recalcular com os preços de hoje.
+				</p>
 			</section>
 
 			<!-- O rolo que pagou por esta peça: o objeto, o nome e o código escrito no carretel. -->
@@ -392,7 +422,9 @@
 						<span><b>{data.rolo.material}</b> {data.rolo.cor}</span>
 						<small>{data.rolo.marca} <span class="etiqueta">{data.rolo.codigo}</span></small>
 					</span>
-					<span class="peca__rolo-g"><strong class="num">{massa(i.gramas)}</strong><small>nesta peça</small></span>
+					<span class="peca__rolo-g">
+						<strong class="num">{massa(i.gramas)}</strong><small>nesta peça</small>
+					</span>
 					<Icone nome="chevron-direita" tamanho={20} />
 				</a>
 			{:else}
@@ -400,9 +432,13 @@
 					<Icone nome="filamentos" tamanho={28} />
 					<span class="peca__rolo-nome">
 						<span>Filamento não encontrado</span>
-						<small><a class="crt-link" href="/impressoes/{i.id}?editar">Associar um filamento</a></small>
+						<small>
+							<a class="crt-link" href="/impressoes/{i.id}?editar">Associar um filamento</a>
+						</small>
 					</span>
-					<span class="peca__rolo-g"><strong class="num">{massa(i.gramas)}</strong><small>nesta peça</small></span>
+					<span class="peca__rolo-g">
+						<strong class="num">{massa(i.gramas)}</strong><small>nesta peça</small>
+					</span>
 				</p>
 			{/if}
 
@@ -424,7 +460,9 @@
 					<dd>{data.impressora?.nome ?? 'Não encontrada'}</dd>
 				</div>
 				<div>
-					<dt><Icone nome={ICONE_DA_FINALIDADE[i.finalidade] ?? 'outro'} tamanho={18} />Finalidade</dt>
+					<dt>
+						<Icone nome={ICONE_DA_FINALIDADE[i.finalidade] ?? 'outro'} tamanho={18} />Finalidade
+					</dt>
 					<dd>{inicial(FINALIDADE[i.finalidade] ?? i.finalidade)}</dd>
 				</div>
 				{#if i.camadaMm}
@@ -447,7 +485,13 @@
 				{/if}
 				<div>
 					<dt><Icone nome={i.origem === 'nuvem' ? 'nuvem' : 'editar'} tamanho={18} />Registro</dt>
-					<dd>{i.origem === 'nuvem' ? 'Importado da nuvem' : i.origem === 'ocr' ? 'Lido de uma foto' : 'Manual'}</dd>
+					<dd>
+						{i.origem === 'nuvem'
+							? 'Importado da nuvem'
+							: i.origem === 'ocr'
+								? 'Lido de uma foto'
+								: 'Manual'}
+					</dd>
 				</div>
 			</dl>
 
@@ -483,11 +527,15 @@
 				{#if projeto.variacao}
 					<Estado
 						estado={projeto.variacao.pct !== null && projeto.variacao.pct > 0 ? 'atencao' : 'ok'}
-						nome="entre {reais(projeto.variacao.menorCents)} e {reais(projeto.variacao.maiorCents)}{projeto.variacao.pct !== null
+						nome="entre {reais(projeto.variacao.menorCents)} e {reais(
+							projeto.variacao.maiorCents
+						)}{projeto.variacao.pct !== null
 							? `, ${numero(projeto.variacao.pct, 1)}% de variação`
 							: ''} em {projeto.variacao.comparaveis} rodadas concluídas"
 					/>
-					<p class="nota">Rodadas que falharam ficam fora da variação, e os custos não são somados.</p>
+					<p class="nota">
+						Rodadas que falharam ficam fora da variação, e os custos não são somados.
+					</p>
 				{/if}
 			</div>
 			{@render tabelaDeIrmas(projeto.mesmaPlate)}
@@ -496,7 +544,9 @@
 		{#if projeto.outrasPlates.length > 0}
 			<div class="crt-corpo">
 				<h3>Outras plates do projeto</h3>
-				<p class="nota">Peças complementares, não tentativas da mesma. Os custos não são somados.</p>
+				<p class="nota">
+					Peças complementares, não tentativas da mesma. Os custos não são somados.
+				</p>
 			</div>
 			{@render tabelaDeIrmas(projeto.outrasPlates)}
 		{/if}
@@ -546,7 +596,14 @@
 			<tbody>
 				{#each linhas as irma (irma.id)}
 					<tr>
-						<td><MiniaturaPeca id={irma.id} temImagem={irma.temImagem} cor={irma.corHex} class="peca-mini--linha" /></td>
+						<td>
+							<MiniaturaPeca
+								id={irma.id}
+								temImagem={irma.temImagem}
+								cor={irma.corHex}
+								class="peca-mini--linha"
+							/>
+						</td>
 						<td><a class="crt-link" href="/impressoes/{irma.id}">{dataHora(irma.inicioEm)}</a></td>
 						<td class="secundaria">
 							{irma.indicePlate === null ? 'Não identificada' : `Plate ${irma.indicePlate}`}
@@ -584,8 +641,10 @@
 					if (!confirm(`Excluir "${i.nomeLivre}"? Ela volta a aparecer na próxima importação.`)) {
 						e.preventDefault();
 					}
-				}}><Icone nome="excluir" tamanho={18} />Excluir e liberar para reimportar</button
+				}}
 			>
+				<Icone nome="excluir" tamanho={18} />Excluir e liberar para reimportar
+			</button>
 		</form>
 	</section>
 {/if}

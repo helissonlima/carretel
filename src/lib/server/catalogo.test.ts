@@ -144,6 +144,13 @@ describe('chaveFilamento', () => {
 });
 
 it('guarda proveniência OFD e ausência de código sem transformar em perfil Bambu', () => {
- const r = dadosDoItem({ ...laranja, marca: 'Elegoo', fonteCatalogo: 'ofd', codigoBambu: '', tempMesa: null }, {});
- expect(r.ok && r.dados).toMatchObject({ fonteCatalogo: 'ofd', codigoBambu: null, tempMesa: null });
+	const r = dadosDoItem(
+		{ ...laranja, marca: 'Elegoo', fonteCatalogo: 'ofd', codigoBambu: '', tempMesa: null },
+		{}
+	);
+	expect(r.ok && r.dados).toMatchObject({
+		fonteCatalogo: 'ofd',
+		codigoBambu: null,
+		tempMesa: null
+	});
 });

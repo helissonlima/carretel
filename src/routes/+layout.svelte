@@ -87,7 +87,8 @@
 	const emEnvio = new Set<HTMLFormElement>();
 	function travarEnviado(evento: SubmitEvent) {
 		const formulario = evento.target;
-		if (!(formulario instanceof HTMLFormElement) || formulario.hasAttribute('data-envio-local')) return;
+		if (!(formulario instanceof HTMLFormElement) || formulario.hasAttribute('data-envio-local'))
+			return;
 		emEnvio.add(formulario);
 		setTimeout(() => {
 			// Um envio que terminou antes deste tique não trava: filtrar de novo com
@@ -226,7 +227,11 @@
 						<span class="so-leitor">Registrar impressão</span>
 					</a>
 				{/if}
-				<a class="doca__item" href={s.href} aria-current={destinoAtual(s.href) ? 'page' : undefined}>
+				<a
+					class="doca__item"
+					href={s.href}
+					aria-current={destinoAtual(s.href) ? 'page' : undefined}
+				>
 					<Icone nome={s.icone} tamanho={24} />{s.nome}
 				</a>
 			{/each}

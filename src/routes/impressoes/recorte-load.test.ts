@@ -152,15 +152,51 @@ describe('load de /impressoes — sem recorte', () => {
 describe('load de /impressoes — cada filtro morde a coluna certa', () => {
 	beforeEach(() => {
 		semear([
-			{ nome: 'MagicTray', diasAtras: 1, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 605, gramas: 47.7 },
-			{ nome: 'MagicTray', diasAtras: 2, finalidade: 'estudio', status: 'falha', rolo: 0, cents: 689, gramas: 54.3 },
-			{ nome: 'Gridfinity', diasAtras: 3, finalidade: 'homelab', status: 'sucesso', rolo: 1, cents: 391, gramas: 29.4 },
-			{ nome: 'Caixa do Rode', diasAtras: 200, finalidade: 'conteudo', status: 'sucesso', rolo: 1, cents: 1900, gramas: 149 }
+			{
+				nome: 'MagicTray',
+				diasAtras: 1,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 605,
+				gramas: 47.7
+			},
+			{
+				nome: 'MagicTray',
+				diasAtras: 2,
+				finalidade: 'estudio',
+				status: 'falha',
+				rolo: 0,
+				cents: 689,
+				gramas: 54.3
+			},
+			{
+				nome: 'Gridfinity',
+				diasAtras: 3,
+				finalidade: 'homelab',
+				status: 'sucesso',
+				rolo: 1,
+				cents: 391,
+				gramas: 29.4
+			},
+			{
+				nome: 'Caixa do Rode',
+				diasAtras: 200,
+				finalidade: 'conteudo',
+				status: 'sucesso',
+				rolo: 1,
+				cents: 1900,
+				gramas: 149
+			}
 		]);
 	});
 
 	it('período corta pela data de início', async () => {
-		expect(nomes(await abrir('?periodo=7')).sort()).toEqual(['Gridfinity', 'MagicTray', 'MagicTray']);
+		expect(nomes(await abrir('?periodo=7')).sort()).toEqual([
+			'Gridfinity',
+			'MagicTray',
+			'MagicTray'
+		]);
 		expect((await abrir('?periodo=365')).total.impressoes).toBe(4);
 	});
 
@@ -207,11 +243,51 @@ describe('load de /impressoes — cada filtro morde a coluna certa', () => {
 describe('load de /impressoes — o subtotal é do recorte, não da página', () => {
 	beforeEach(() => {
 		semear([
-			{ nome: 'MagicTray', diasAtras: 1, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 605, gramas: 47.72 },
-			{ nome: 'MagicTray', diasAtras: 2, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 689, gramas: 54.29 },
-			{ nome: 'MagicTray', diasAtras: 3, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 752, gramas: 59.4 },
-			{ nome: 'MagicTray', diasAtras: 4, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 660, gramas: 52.15 },
-			{ nome: 'Outra', diasAtras: 5, finalidade: 'pessoal', status: 'sucesso', rolo: 1, cents: 9999, gramas: 500 }
+			{
+				nome: 'MagicTray',
+				diasAtras: 1,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 605,
+				gramas: 47.72
+			},
+			{
+				nome: 'MagicTray',
+				diasAtras: 2,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 689,
+				gramas: 54.29
+			},
+			{
+				nome: 'MagicTray',
+				diasAtras: 3,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 752,
+				gramas: 59.4
+			},
+			{
+				nome: 'MagicTray',
+				diasAtras: 4,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 660,
+				gramas: 52.15
+			},
+			{
+				nome: 'Outra',
+				diasAtras: 5,
+				finalidade: 'pessoal',
+				status: 'sucesso',
+				rolo: 1,
+				cents: 9999,
+				gramas: 500
+			}
 		]);
 	});
 
@@ -269,7 +345,15 @@ describe('load de /impressoes — paginação alcança o histórico inteiro', ()
 describe('load de /impressoes — query hostil não derruba a tela', () => {
 	beforeEach(() => {
 		semear([
-			{ nome: 'MagicTray', diasAtras: 1, finalidade: 'estudio', status: 'sucesso', rolo: 0, cents: 605, gramas: 47.7 }
+			{
+				nome: 'MagicTray',
+				diasAtras: 1,
+				finalidade: 'estudio',
+				status: 'sucesso',
+				rolo: 0,
+				cents: 605,
+				gramas: 47.7
+			}
 		]);
 	});
 

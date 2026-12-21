@@ -192,7 +192,11 @@ describe('aplicarFinalidadeEmLote', () => {
 		expect(aplicarFinalidadeEmLote(ctx.db, [a.id, c.id], 'homelab')).toBe(2);
 
 		const por = new Map(
-			ctx.db.select().from(schema.impressao).all().map((i) => [i.id, i.finalidade])
+			ctx.db
+				.select()
+				.from(schema.impressao)
+				.all()
+				.map((i) => [i.id, i.finalidade])
 		);
 		expect(por.get(a.id)).toBe('homelab');
 		expect(por.get(b.id)).toBe('outro');

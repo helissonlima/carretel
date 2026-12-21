@@ -394,7 +394,11 @@ describe('o lote reclassifica o recorte, e não a página', () => {
 		expect(r.sucessoLote).toBe(60);
 
 		const porFinalidade = (f: string) =>
-			db.select().from(schema.impressao).all().filter((i) => i.finalidade === f).length;
+			db
+				.select()
+				.from(schema.impressao)
+				.all()
+				.filter((i) => i.finalidade === f).length;
 
 		expect(porFinalidade('homelab')).toBe(60);
 		expect(porFinalidade('estudio')).toBe(60);

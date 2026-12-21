@@ -102,7 +102,6 @@ describe('campoCorHex', () => {
 	it('recusa hex de 3 dígitos e de 8', () => {
 		expect(campoCorHex('#fff', 'cor').ok).toBe(false);
 		expect(campoCorHex('#FF6A13FF', 'cor').ok).toBe(false);
-
 	});
 });
 

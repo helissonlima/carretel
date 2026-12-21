@@ -31,7 +31,8 @@ export type EstadoCatalogo =
 
 let cache: EstadoCatalogo | null = null;
 let cacheBiblioteca: ItemCatalogo[] | null = null;
-export const CAMINHO_BIBLIOTECA = process.env.BIBLIOTECA_PATH ?? join(dirname(CAMINHO_CATALOGO), 'catalogo-biblioteca.json');
+export const CAMINHO_BIBLIOTECA =
+	process.env.BIBLIOTECA_PATH ?? join(dirname(CAMINHO_CATALOGO), 'catalogo-biblioteca.json');
 
 function carregar(): EstadoCatalogo {
 	let texto: string;
@@ -107,7 +108,11 @@ export async function gerarCatalogo(): Promise<ResultadoGeracao> {
 	try {
 		for (const script of ['scripts/gerar-catalogo.mjs', 'scripts/gerar-biblioteca.mjs']) {
 			await execFileAsync(process.execPath, [script], {
-				env: { ...process.env, CATALOGO_PATH: CAMINHO_CATALOGO, BIBLIOTECA_PATH: CAMINHO_BIBLIOTECA },
+				env: {
+					...process.env,
+					CATALOGO_PATH: CAMINHO_CATALOGO,
+					BIBLIOTECA_PATH: CAMINHO_BIBLIOTECA
+				},
 				timeout: 5 * 60 * 1000,
 				maxBuffer: 4 * 1024 * 1024
 			});
@@ -139,11 +144,13 @@ export function itensDaBiblioteca(): ItemCatalogo[] {
 	try {
 		const resultado = validarCatalogo(JSON.parse(readFileSync(CAMINHO_BIBLIOTECA, 'utf8')));
 		if (resultado.ok) adicionais = resultado.catalogo.itens;
-	} catch { /* Ausência/arquivo corrompido mantém catálogo legado disponível. */ }
+	} catch {
+		/* Ausência/arquivo corrompido mantém catálogo legado disponível. */
+	}
 	cacheBiblioteca = combinarBiblioteca(itensDoCatalogo(), adicionais);
 	return cacheBiblioteca;
 }
 
 export function itemDaBiblioteca(id: string | null | undefined): ItemCatalogo | null {
-	return id ? itensDaBiblioteca().find((i) => i.id === id) ?? null : null;
+	return id ? (itensDaBiblioteca().find((i) => i.id === id) ?? null) : null;
 }

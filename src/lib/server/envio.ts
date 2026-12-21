@@ -138,11 +138,11 @@ export function esquecerEnvios(): void {
 
 /** Guarda o ID só depois da escrita; compartilha expiração e limite com o token. */
 export function lembrarRoloDoEnvio(bruto: FormDataEntryValue | null, roloId: number): void {
- const entrada = gastos.get(String(bruto ?? '').trim());
- if (entrada) entrada.roloId = roloId;
+	const entrada = gastos.get(String(bruto ?? '').trim());
+	if (entrada) entrada.roloId = roloId;
 }
 
 export function roloDoEnvio(bruto: FormDataEntryValue | null): number | undefined {
- const entrada = gastos.get(String(bruto ?? '').trim());
- return entrada && Date.now() - entrada.quando <= VALIDADE_MS ? entrada.roloId : undefined;
+	const entrada = gastos.get(String(bruto ?? '').trim());
+	return entrada && Date.now() - entrada.quando <= VALIDADE_MS ? entrada.roloId : undefined;
 }

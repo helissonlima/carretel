@@ -92,7 +92,9 @@ describe('calcularCusto', () => {
 		// Soma bruta = 1.404 + 40.4 + 404 + 40.4 = 485.804 → round = 486
 		// Teste garante: totalCents DEVE ser 485 (soma dos arredondados), não 486
 		expect(c.totalCents).toBe(485);
-		expect(c.totalCents).toBe(c.filamentoCents + c.energiaCents + c.depreciacaoCents + c.manutencaoCents);
+		expect(c.totalCents).toBe(
+			c.filamentoCents + c.energiaCents + c.depreciacaoCents + c.manutencaoCents
+		);
 	});
 
 	it('zera gramas negativas para evitar custo negativo no filamento', () => {

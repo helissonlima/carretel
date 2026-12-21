@@ -96,7 +96,9 @@
 </button>
 
 <div {id} popover class="balao" bind:this={balao} ontoggle={encostar}>
-	<p class="balao__titulo aviso-texto aviso-texto--{tipo}"><Icone nome={icone} tamanho={20} />{nome}</p>
+	<p class="balao__titulo aviso-texto aviso-texto--{tipo}">
+		<Icone nome={icone} tamanho={20} />{nome}
+	</p>
 	{#if tipo === 'acabando'}
 		<p>
 			Restam {gramasDeSaldo(rolo.restanteG)} g{#if rolo.pesoLiquidoInicialG > 0}{' '}de {pesoCurto(

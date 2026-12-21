@@ -17,7 +17,10 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-process.env.DATABASE_PATH = join(mkdtempSync(join(tmpdir(), 'carretel-resultado-')), 'teste.sqlite');
+process.env.DATABASE_PATH = join(
+	mkdtempSync(join(tmpdir(), 'carretel-resultado-')),
+	'teste.sqlite'
+);
 
 const { db, schema } = await import('$lib/server/db');
 migrate(db, { migrationsFolder: './drizzle' });
@@ -116,7 +119,10 @@ async function criar(campos: Record<string, string>): Promise<Retorno> {
 		...campos
 	};
 	for (const [k, v] of Object.entries(completos)) corpo.set(k, v);
-	const request = new Request('http://localhost/impressoes?/criar', { method: 'POST', body: corpo });
+	const request = new Request('http://localhost/impressoes?/criar', {
+		method: 'POST',
+		body: corpo
+	});
 	return (await impressoes.criar!({ request } as never)) as Retorno;
 }
 
@@ -184,12 +190,15 @@ describe('resultado do registro de impressão', () => {
 	// Regressão 2026-12-20: o registro convertia duração malformada em 0 sem
 	// avisar e congelava energia e máquina em R$ 0; status e finalidade
 	// entravam no banco sem conferir a lista.
-	it.each(['1:75', 'abc', '1:2:3'])('recusa duração malformada "%s" em vez de gravar zero', async (duracao) => {
-		const r = (await criar({ duracao })) as Retorno & { data?: { campo?: string } };
-		expect(r.status).toBe(400);
-		expect(r.data?.campo).toBe('duracao');
-		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
-	});
+	it.each(['1:75', 'abc', '1:2:3'])(
+		'recusa duração malformada "%s" em vez de gravar zero',
+		async (duracao) => {
+			const r = (await criar({ duracao })) as Retorno & { data?: { campo?: string } };
+			expect(r.status).toBe(400);
+			expect(r.data?.campo).toBe('duracao');
+			expect(db.select().from(schema.impressao).all()).toHaveLength(2);
+		}
+	);
 
 	it('aceita duração no formato "3h30"', async () => {
 		const r = await criar({ duracao: '3h30' });

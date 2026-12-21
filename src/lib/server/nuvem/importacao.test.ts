@@ -162,7 +162,9 @@ describe('importarTarefas', () => {
 	});
 
 	it('pula a tarefa sem rolo atribuído — sem rolo não há custo', () => {
-		const r = importarTarefas(ctx.db, [entrada(normalizarTarefa(TAREFA_CONCLUIDA)!, { roloId: null })]);
+		const r = importarTarefas(ctx.db, [
+			entrada(normalizarTarefa(TAREFA_CONCLUIDA)!, { roloId: null })
+		]);
 
 		expect(r.gravadas).toBe(0);
 		expect(r.puladas[0].motivo).toMatch(/rolo/i);
@@ -271,9 +273,7 @@ describe('importarTarefas', () => {
 		importarTarefas(ctx.db, [
 			entrada(normalizarTarefa(TAREFA_CONCLUIDA)!, { imagemPath: 'nuvem/912345678.png' })
 		]);
-		expect(ctx.db.select().from(schema.impressao).all()[0].imagemPath).toBe(
-			'nuvem/912345678.png'
-		);
+		expect(ctx.db.select().from(schema.impressao).all()[0].imagemPath).toBe('nuvem/912345678.png');
 	});
 });
 
@@ -342,10 +342,7 @@ describe('candidatos do banco', () => {
 			.run();
 
 		const rotulos = candidatosDeRolo(ctx.db).map((c) => c.apelido);
-		expect(rotulos).toEqual([
-			'PLA-PRETO-01 · Bambu PLA Preto',
-			'PLA-PRETO-02 · Bambu PLA Preto'
-		]);
+		expect(rotulos).toEqual(['PLA-PRETO-01 · Bambu PLA Preto', 'PLA-PRETO-02 · Bambu PLA Preto']);
 		expect(new Set(rotulos).size).toBe(2);
 	});
 
@@ -468,7 +465,9 @@ describe('finalidadesConhecidas', () => {
 	});
 
 	it('não aprende com o balde único — `outro` não vira sugestão', () => {
-		importarTarefas(ctx.db, [entrada(normalizarTarefa(TAREFA_CONCLUIDA)!, { finalidade: 'outro' })]);
+		importarTarefas(ctx.db, [
+			entrada(normalizarTarefa(TAREFA_CONCLUIDA)!, { finalidade: 'outro' })
+		]);
 		expect(finalidadesConhecidas(ctx.db).size).toBe(0);
 	});
 
@@ -517,7 +516,9 @@ describe('multimaterial só entra com aceite', () => {
 		const r = importarTarefas(ctx.db, [
 			entrada(normalizarTarefa(TAREFA_MULTIFILAMENTO)!, { confirmado: true }),
 			entrada(
-				normalizarTarefa(criarTarefaBruta({ id: 7, amsDetailMapping: TAREFA_MULTIFILAMENTO.amsDetailMapping }))!
+				normalizarTarefa(
+					criarTarefaBruta({ id: 7, amsDetailMapping: TAREFA_MULTIFILAMENTO.amsDetailMapping })
+				)!
 			)
 		]);
 

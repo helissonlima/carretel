@@ -49,7 +49,17 @@ const PETG_GENERICO = {
 };
 
 const CATALOGO = join(pasta, 'catalogo.json');
-const ESTIMADO = { ...PRETO, id: 'curado:pla-azul', marca: 'Curadoria', cor: 'Azul', corAlias: 'azul', corHex: '#0000FF', codigoBambu: '', fonteCatalogo: 'manual', densidadeEstimada: true };
+const ESTIMADO = {
+	...PRETO,
+	id: 'curado:pla-azul',
+	marca: 'Curadoria',
+	cor: 'Azul',
+	corAlias: 'azul',
+	corHex: '#0000FF',
+	codigoBambu: '',
+	fonteCatalogo: 'manual',
+	densidadeEstimada: true
+};
 writeFileSync(
 	CATALOGO,
 	JSON.stringify({
@@ -149,9 +159,12 @@ function ctxImpressoes() {
 
 describe('/rolos ?/criarDoCatalogo · comprar de novo é registro novo', () => {
 	it('permite corrigir densidade estimada sem sobrescrever ficha oficial', async () => {
-		await chamar(rolos.criarDoCatalogo, doCatalogo({ itemId: ESTIMADO.id, marca: '', cor: '', densidade: '1,31' }));
+		await chamar(
+			rolos.criarDoCatalogo,
+			doCatalogo({ itemId: ESTIMADO.id, marca: '', cor: '', densidade: '1,31' })
+		);
 		await chamar(rolos.criarDoCatalogo, doCatalogo({ densidade: '9,99' }));
-		expect(listar().map(r => r.densidade)).toEqual([1.31, 1.26]);
+		expect(listar().map((r) => r.densidade)).toEqual([1.31, 1.26]);
 	});
 	it('devolve o ID exato da compra para selecionar na impressão em andamento', async () => {
 		await chamar(rolos.criarDoCatalogo, doCatalogo());
@@ -535,7 +548,9 @@ describe('/impressoes · o que o formulário de nova impressão oferece', () => 
 	it('continua oferecendo os rolos utilizáveis', async () => {
 		await chamar(rolos.criarDoCatalogo, doCatalogo({ preco: '120,00' }));
 		await chamar(rolos.criarDoCatalogo, doCatalogo({ preco: '159,00' }));
-		const dados = (await impressoes.load(ctxImpressoes() as never)) as { rolos: { codigo: string }[] };
+		const dados = (await impressoes.load(ctxImpressoes() as never)) as {
+			rolos: { codigo: string }[];
+		};
 		expect(dados.rolos.map((r) => r.codigo)).toEqual(['PLA-PRETO-01', 'PLA-PRETO-02']);
 	});
 });

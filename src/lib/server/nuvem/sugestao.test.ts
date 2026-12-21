@@ -22,7 +22,12 @@ function tarefaDe(material: string, corHex: string, filamentId = 'GFA18'): Taref
 	return normalizarTarefa(
 		criarTarefaBruta({
 			amsDetailMapping: [
-				{ filamentId, filamentType: material, targetColor: corHex.replace('#', '') + 'FF', weight: 50 }
+				{
+					filamentId,
+					filamentType: material,
+					targetColor: corHex.replace('#', '') + 'FF',
+					weight: 50
+				}
 			]
 		})
 	)!;
@@ -269,7 +274,12 @@ describe('agruparParaAtribuicao — o que a tela precisa para não errar em bloc
 				startTime: quando,
 				endTime: quando.replace('T09', 'T11'),
 				amsDetailMapping: [
-					{ filamentId: 'GF' + material, filamentType: material, targetColor: cor + 'FF', weight: 20 }
+					{
+						filamentId: 'GF' + material,
+						filamentType: material,
+						targetColor: cor + 'FF',
+						weight: 20
+					}
 				]
 			})
 		)!;
@@ -393,9 +403,9 @@ describe('encerradosQueCasam — por que não há sugestão', () => {
 	});
 
 	it('sem detalhamento de filamento não há o que casar', () => {
-		expect(encerradosQueCasam(normalizarTarefa(TAREFA_SEM_AMS)!, [rolo({ status: 'vazio' })])).toEqual(
-			[]
-		);
+		expect(
+			encerradosQueCasam(normalizarTarefa(TAREFA_SEM_AMS)!, [rolo({ status: 'vazio' })])
+		).toEqual([]);
 	});
 
 	it('o grupo carrega a explicação junto da falta de sugestão', () => {
@@ -417,7 +427,10 @@ describe('encerradosQueCasam — por que não há sugestão', () => {
 	it('com sugestão de verdade, o grupo não carrega encerrado nenhum a explicar', () => {
 		const [g] = agruparParaAtribuicao(
 			[t],
-			[rolo({ id: 3, status: 'aberto' }), rolo({ id: 5, status: 'vazio', apelido: 'PLA-BRANCO-01' })],
+			[
+				rolo({ id: 3, status: 'aberto' }),
+				rolo({ id: 5, status: 'vazio', apelido: 'PLA-BRANCO-01' })
+			],
 			[{ id: 1, nome: 'A1', apelidoBambu: null }]
 		);
 		expect(g.roloSugeridoId).toBe(3);

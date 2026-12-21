@@ -57,27 +57,40 @@
 		<div class="filamento-opcoes">
 			{#each encontrados as r (r.id)}
 				<label class="filamento-opcao" class:selecionada={selecionado === String(r.id)}>
-					<input type="radio" name="roloId" value={String(r.id)} bind:group={selecionado} required />
+					<input
+						type="radio"
+						name="roloId"
+						value={String(r.id)}
+						bind:group={selecionado}
+						required
+					/>
 					<FiguraRolo cor={r.corHex} fracao={fracaoNaRegua(r.restanteG, regua)} />
 					<span class="filamento-opcao__nome"><b>{r.material}</b> {r.cor}</span>
 					<span class="filamento-opcao__saldo">
-						<strong class="num">{gramasDeSaldo(r.restanteG)}</strong> g{#if r.pesoLiquidoInicialG > 0}<small
-								>de {pesoCurto(r.pesoLiquidoInicialG)}</small
-							>{/if}
+						<strong class="num">{gramasDeSaldo(r.restanteG)}</strong>
+						g{#if r.pesoLiquidoInicialG > 0}<small>
+								de {pesoCurto(r.pesoLiquidoInicialG)}
+							</small>{/if}
 					</span>
 					<span class="filamento-opcao__marcas">
 						<span class="etiqueta">{r.codigo}</span>
 						{#if r.ativoPosicao}
-							<span class="chip chip--plastico"><Icone nome="impressoras" tamanho={14} />Posição {r.ativoPosicao}</span>
+							<span class="chip chip--plastico">
+								<Icone nome="impressoras" tamanho={14} />Posição {r.ativoPosicao}
+							</span>
 						{/if}
 					</span>
-					<span class="filamento-opcao__marca" aria-hidden="true"><Icone nome="check" tamanho={16} /></span>
+					<span class="filamento-opcao__marca" aria-hidden="true">
+						<Icone nome="check" tamanho={16} />
+					</span>
 				</label>
 			{/each}
 		</div>
 	{/if}
 	{#if !rolos.length}
-		<p class="vazio-estado"><Icone nome="filamentos" tamanho={36} />Nenhum filamento em estoque ainda.</p>
+		<p class="vazio-estado">
+			<Icone nome="filamentos" tamanho={36} />Nenhum filamento em estoque ainda.
+		</p>
 	{:else if !encontrados.length}
 		<p class="nota">Nenhum filamento com essa busca.</p>
 	{/if}

@@ -105,9 +105,7 @@ describe('buscarNoCatalogo', () => {
 
 	it('acha cor acentuada quando o acento está no meio da palavra', () => {
 		const abobora = item({ id: '10301', cor: 'Abóbora Laranja' });
-		expect(busca([abobora, plaBasicoSemCor], 'abobora').map((i) => i.id)).toEqual([
-			'10301'
-		]);
+		expect(busca([abobora, plaBasicoSemCor], 'abobora').map((i) => i.id)).toEqual(['10301']);
 	});
 
 	it('acha pelo polímero quando o nome comercial não o contém', () => {
@@ -160,9 +158,7 @@ describe('buscarNoCatalogo', () => {
 	});
 
 	it('respeita o limite', () => {
-		const muitos = Array.from({ length: 50 }, (_, n) =>
-			item({ id: `x${n}`, cor: `Cor ${n}` })
-		);
+		const muitos = Array.from({ length: 50 }, (_, n) => item({ id: `x${n}`, cor: `Cor ${n}` }));
 		expect(busca(muitos, 'pla', 8)).toHaveLength(8);
 	});
 
@@ -182,7 +178,11 @@ describe('buscarNoCatalogo', () => {
 		});
 		// "silk+" é específico; "silk" continua trazendo os dois.
 		expect(busca([silk, silkMais], 'silk+').map((i) => i.id)).toEqual(['s2']);
-		expect(busca([silk, silkMais], 'silk').map((i) => i.id).sort()).toEqual(['s1', 's2']);
+		expect(
+			busca([silk, silkMais], 'silk')
+				.map((i) => i.id)
+				.sort()
+		).toEqual(['s1', 's2']);
 	});
 
 	it('acha pelo alias em inglês a cor que só existe em português', () => {

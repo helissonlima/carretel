@@ -42,12 +42,7 @@ describe('buscarTarefas — paginação', () => {
 		const r = await buscarTarefas('tok', { fetch: fetchFalso, limite: 100 });
 
 		expect(r.ok && r.valor.tarefas).toHaveLength(45);
-		expect(urls.map((u) => new URL(u).searchParams.get('offset'))).toEqual([
-			'0',
-			'20',
-			'40',
-			'45'
-		]);
+		expect(urls.map((u) => new URL(u).searchParams.get('offset'))).toEqual(['0', '20', '40', '45']);
 	});
 
 	it('não repete tarefa quando páginas se sobrepõem', async () => {
@@ -110,7 +105,11 @@ describe('buscarTarefas — `total` é conferência, não parada', () => {
 	});
 
 	it('conclui a leitura mesmo sem `total` nenhum', async () => {
-		const { fetchFalso } = criarNuvemFalsa({ tarefas: conta(25), tamanhoPagina: 20, semTotal: true });
+		const { fetchFalso } = criarNuvemFalsa({
+			tarefas: conta(25),
+			tamanhoPagina: 20,
+			semTotal: true
+		});
 		const r = await buscarTarefas('tok', { fetch: fetchFalso, limite: 20 });
 
 		expect(r.ok).toBe(true);

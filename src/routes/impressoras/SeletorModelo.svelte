@@ -131,11 +131,26 @@
 		<figcaption>
 			<strong>{nomeCompleto(escolhido)}</strong>
 			<dl>
-				<div><dt>Volume</dt><dd class="num">{volumeTexto(escolhido)}</dd></div>
-				<div><dt>Bico até</dt><dd class="num">{escolhido.bicoMaxC} °C</dd></div>
-				<div><dt>Mesa até</dt><dd class="num">{escolhido.mesaMaxC} °C</dd></div>
-				<div><dt>Câmara</dt><dd>{escolhido.camaraFechada ? 'Fechada' : 'Aberta'}</dd></div>
-				<div><dt>Potência típica</dt><dd class="num">{escolhido.potenciaMediaW} W (estimativa)</dd></div>
+				<div>
+					<dt>Volume</dt>
+					<dd class="num">{volumeTexto(escolhido)}</dd>
+				</div>
+				<div>
+					<dt>Bico até</dt>
+					<dd class="num">{escolhido.bicoMaxC} °C</dd>
+				</div>
+				<div>
+					<dt>Mesa até</dt>
+					<dd class="num">{escolhido.mesaMaxC} °C</dd>
+				</div>
+				<div>
+					<dt>Câmara</dt>
+					<dd>{escolhido.camaraFechada ? 'Fechada' : 'Aberta'}</dd>
+				</div>
+				<div>
+					<dt>Potência típica</dt>
+					<dd class="num">{escolhido.potenciaMediaW} W (estimativa)</dd>
+				</div>
 			</dl>
 		</figcaption>
 	</figure>

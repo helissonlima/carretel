@@ -16,7 +16,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 // O módulo de banco resolve o arquivo na carga, então o caminho precisa estar
 // no ambiente ANTES do import.
-process.env.DATABASE_PATH = join(mkdtempSync(join(tmpdir(), 'carretel-impressoras-')), 'teste.sqlite');
+process.env.DATABASE_PATH = join(
+	mkdtempSync(join(tmpdir(), 'carretel-impressoras-')),
+	'teste.sqlite'
+);
 
 const { db, schema } = await import('$lib/server/db');
 migrate(db, { migrationsFolder: './drizzle' });

@@ -100,7 +100,9 @@ describe('frase', () => {
 
 	it('fecha a frase que termina em aspas ou parêntese sem ponto', () => {
 		expect(frase('marque "ajustar o peso inicial"')).toBe('Marque "ajustar o peso inicial".');
-		expect(frase('a pesagem passa do cadastro (1000 g)')).toBe('A pesagem passa do cadastro (1000 g).');
+		expect(frase('a pesagem passa do cadastro (1000 g)')).toBe(
+			'A pesagem passa do cadastro (1000 g).'
+		);
 	});
 
 	it('não inventa frase de texto vazio', () => {

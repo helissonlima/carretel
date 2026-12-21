@@ -225,9 +225,7 @@ describe('/rolos ?/encerrar · acabou × encerrado com sobra', () => {
 
 	it('motivo fora das duas palavras é recusado, mesmo sendo o nome do status', async () => {
 		expect(
-			recusou(
-				await chamar(rolos.encerrar, { id: String(roloId), motivo: 'vazio', confirmar: '1' })
-			)
+			recusou(await chamar(rolos.encerrar, { id: String(roloId), motivo: 'vazio', confirmar: '1' }))
 		).toBe(true);
 		expect(ler().status).toBe('aberto');
 	});

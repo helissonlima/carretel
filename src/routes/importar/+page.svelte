@@ -189,9 +189,7 @@
 	let semAtribuicao = $derived(
 		todas.filter(
 			({ g, t }: any) =>
-				t.importavel &&
-				!t.exigeConfirmacao &&
-				(valorRolo(g, t) === '' || valorImpressora(t) === '')
+				t.importavel && !t.exigeConfirmacao && (valorRolo(g, t) === '' || valorImpressora(t) === '')
 		).length
 	);
 
@@ -305,8 +303,8 @@
 			</div>
 
 			<p class="crt-dica">
-				Baixa só as imagens, sem reimportar: custo e filamento atribuído não mudam. Peça muito antiga
-				pode já ter saído do histórico da nuvem; essa fica sem imagem.
+				Baixa só as imagens, sem reimportar: custo e filamento atribuído não mudam. Peça muito
+				antiga pode já ter saído do histórico da nuvem; essa fica sem imagem.
 			</p>
 
 			{#if form?.capas}
@@ -324,7 +322,10 @@
 						/>
 					{/if}
 					{#if c.falharam > 0}
-						<Estado estado="falha" nome="{c.falharam} falharam no download; dá para tentar de novo" />
+						<Estado
+							estado="falha"
+							nome="{c.falharam} falharam no download; dá para tentar de novo"
+						/>
 					{/if}
 				</div>
 			{/if}
@@ -366,14 +367,14 @@
 			</div>
 
 			<p class="crt-dica">
-				Com a plate e o projeto, impressões de mesmo nome passam a ser reconhecidas como a mesma peça
-				ou como peças complementares.
+				Com a plate e o projeto, impressões de mesmo nome passam a ser reconhecidas como a mesma
+				peça ou como peças complementares.
 			</p>
 			<p class="crt-dica">
 				<strong>Escreve</strong> só esses dois campos, e só onde estão vazios.
-				<strong>Não mexe</strong> em custo, filamento, finalidade, gramas, duração, observações nem
-				capa, e nada é excluído. Peça muito antiga pode já ter saído do histórico da nuvem; essa
-				continua como "plate não identificada".
+				<strong>Não mexe</strong> em custo, filamento, finalidade, gramas, duração, observações nem capa,
+				e nada é excluído. Peça muito antiga pode já ter saído do histórico da nuvem; essa continua como
+				"plate não identificada".
 			</p>
 
 			{#if form?.completou}
@@ -443,7 +444,8 @@
 					{#if form.resultado.recalculadasPorDensidade > 0}
 						<Estado
 							estado="materia"
-							nome="{form.resultado.recalculadasPorDensidade} com o peso refeito pela densidade do rolo"
+							nome="{form.resultado
+								.recalculadasPorDensidade} com o peso refeito pela densidade do rolo"
 						/>
 					{/if}
 					{#if form.resultado.comPesoDigitado > 0}
@@ -454,9 +456,9 @@
 					{/if}
 				</div>
 				<p class="crt-dica">
-					O peso que a nuvem manda é calculado no fatiamento, com a densidade do PERFIL. Quando o rolo
-					tem outra densidade, o comprimento de filamento refaz a conta. Cada impressão registra na
-					observação de onde saiu o número dela.
+					O peso que a nuvem manda é calculado no fatiamento, com a densidade do PERFIL. Quando o
+					rolo tem outra densidade, o comprimento de filamento refaz a conta. Cada impressão
+					registra na observação de onde saiu o número dela.
 				</p>
 			{/if}
 
@@ -496,10 +498,7 @@
 						: ''}"
 				/>
 				{#if !c.completa}
-					<Estado
-						estado="falha"
-						nome="a leitura veio truncada; não chegou até uma página vazia"
-					/>
+					<Estado estado="falha" nome="a leitura veio truncada; não chegou até uma página vazia" />
 				{/if}
 				{#if c.total !== null && c.total !== c.colhidas}
 					<Estado
@@ -508,7 +507,10 @@
 					/>
 				{/if}
 				{#if c.descartadas > 0}
-					<Estado estado="atencao" nome="{c.descartadas} registros vieram sem id e foram descartados" />
+					<Estado
+						estado="atencao"
+						nome="{c.descartadas} registros vieram sem id e foram descartados"
+					/>
 				{/if}
 				{#if c.pesoNuvemG !== null}
 					<Estado
@@ -540,7 +542,10 @@
 				<div
 					class="crt-tolerancia"
 					role="img"
-					aria-label="Leitura a {numero(Math.abs(desvio) * 100, 2)}% do total da conta, contra a faixa de aceite de 1%"
+					aria-label="Leitura a {numero(
+						Math.abs(desvio) * 100,
+						2
+					)}% do total da conta, contra a faixa de aceite de 1%"
 				>
 					<span class="nome">leitura × conta</span>
 					<div class="trilho">
@@ -566,8 +571,8 @@
 			{/if}
 			{#if c.pesoDiverge}
 				<p class="crt-dica">
-					A diferença passa de 1%: alguma tarefa da conta não veio nesta leitura. Buscar de novo antes
-					de gravar é mais barato que descobrir o buraco no estoque depois.
+					A diferença passa de 1%: alguma tarefa da conta não veio nesta leitura. Buscar de novo
+					antes de gravar é mais barato que descobrir o buraco no estoque depois.
 				</p>
 			{/if}
 
@@ -635,7 +640,11 @@
 									? 'tarefa já tem finalidade própria e continua'
 									: 'tarefas já têm finalidade própria e continuam'} como está.
 							</span>
-							<button class="acao acao--traco acao--miuda" type="button" onclick={soltarTodasAsFinalidades}>
+							<button
+								class="acao acao--traco acao--miuda"
+								type="button"
+								onclick={soltarTodasAsFinalidades}
+							>
 								Usar esta finalidade em todas mesmo assim
 							</button>
 						</div>
@@ -715,10 +724,13 @@
 								<div class="crt-acoes">
 									<span class="crt-dica">
 										{n}
-										{n === 1 ? 'finalidade ajustada' : 'finalidades ajustadas'} à mão continuam como
-										estão.
+										{n === 1 ? 'finalidade ajustada' : 'finalidades ajustadas'} à mão continuam como estão.
 									</span>
-									<button class="acao acao--traco acao--miuda" type="button" onclick={() => soltarFinalidades(g)}>
+									<button
+										class="acao acao--traco acao--miuda"
+										type="button"
+										onclick={() => soltarFinalidades(g)}
+									>
 										Aplicar a finalidade do grupo também nelas
 									</button>
 								</div>
@@ -728,10 +740,14 @@
 								<div class="crt-acoes">
 									<span class="crt-dica">
 										{ajustadas.length}
-										{ajustadas.length === 1 ? 'linha ajustada' : 'linhas ajustadas'} à mão continuam
-										como estão.
+										{ajustadas.length === 1 ? 'linha ajustada' : 'linhas ajustadas'} à mão continuam como
+										estão.
 									</span>
-									<button class="acao acao--traco acao--miuda" type="button" onclick={() => soltarAjustes(g)}>
+									<button
+										class="acao acao--traco acao--miuda"
+										type="button"
+										onclick={() => soltarAjustes(g)}
+									>
 										Aplicar o rolo do grupo também nelas
 									</button>
 								</div>
@@ -751,8 +767,8 @@
 									</div>
 									<p class="crt-dica">
 										{g.encerradosCompativeis.map((r) => r.apelido).join(', ')}: filamento encerrado
-										não é sugerido nem aceito na importação, para não congelar custo de um rolo que já
-										saiu de circulação. Se estas peças saíram mesmo dele, reabra em
+										não é sugerido nem aceito na importação, para não congelar custo de um rolo que
+										já saiu de circulação. Se estas peças saíram mesmo dele, reabra em
 										<a class="crt-link" href="/rolos">Filamentos</a> e busque de novo. Se não, escolha
 										outro rolo à mão.
 									</p>
@@ -884,12 +900,11 @@
 														aria-describedby="peso-{t.taskId}-dica"
 													/>
 													<span class="crt-dica" id="peso-{t.taskId}-dica">
-														{t.avisoPeso}. A sugestão acima é o peso da nuvem rateado pela fração
-														de tempo que a máquina rodou. É aproximação grosseira, porque o
-														consumo não é linear no tempo (parede externa, brim e primeiras
-														camadas gastam mais por minuto que o corpo da peça). O número que
-														vale é o da balança: pese o que saiu e digite aqui. Sem peso, esta
-														tarefa não entra.
+														{t.avisoPeso}. A sugestão acima é o peso da nuvem rateado pela fração de
+														tempo que a máquina rodou. É aproximação grosseira, porque o consumo não
+														é linear no tempo (parede externa, brim e primeiras camadas gastam mais
+														por minuto que o corpo da peça). O número que vale é o da balança: pese
+														o que saiu e digite aqui. Sem peso, esta tarefa não entra.
 													</span>
 												</div>
 											</td>

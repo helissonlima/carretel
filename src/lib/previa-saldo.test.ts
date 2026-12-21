@@ -13,7 +13,9 @@ import { descreverBase, instanteNoFuso, preverSaldo, saldoArredondado } from './
 const MIN = 60_000;
 const HORA = 3_600_000;
 const FUSO_ORIGINAL = process.env.TZ;
-const noFuso = (zona: string) => { process.env.TZ = zona; };
+const noFuso = (zona: string) => {
+	process.env.TZ = zona;
+};
 afterAll(() => {
 	if (FUSO_ORIGINAL === undefined) delete process.env.TZ;
 	else process.env.TZ = FUSO_ORIGINAL;
@@ -22,7 +24,8 @@ afterAll(() => {
 /** O que o servidor faria: lê o texto no fuso dele e aplica a regra do domínio. */
 function dominio(entrada: EntradaEstoque, gramas: number, texto: string) {
 	const inicioEm = new Date(texto).getTime();
-	return calcularRestante({ ...entrada, impressoes: [...entrada.impressoes, { gramas, inicioEm }] }).restanteG;
+	return calcularRestante({ ...entrada, impressoes: [...entrada.impressoes, { gramas, inicioEm }] })
+		.restanteG;
 }
 
 function rolo(pesagemEm: number): EntradaEstoque {
@@ -50,13 +53,32 @@ describe('preverSaldo afirma o mesmo que o domínio', () => {
 	// Uma pesagem em minuto cheio, longe de qualquer virada de horário.
 	const PESAGEM = Date.UTC(2026, 6, 15, 13, 0);
 
-	for (const zona of ['UTC', 'America/Sao_Paulo', 'America/Fortaleza', 'Asia/Kolkata', 'Europe/Lisbon', 'Australia/Lord_Howe']) {
+	for (const zona of [
+		'UTC',
+		'America/Sao_Paulo',
+		'America/Fortaleza',
+		'Asia/Kolkata',
+		'Europe/Lisbon',
+		'Australia/Lord_Howe'
+	]) {
 		it(`servidor em ${zona}: antes, igual e depois da pesagem`, () => {
 			noFuso(zona);
 			const entrada = rolo(PESAGEM);
 			const base = descreverBase(parcelasDoSaldo(entrada), PESAGEM + 7 * 24 * HORA);
 			expect(base.fusoEstavel).toBe(true);
-			for (const desvio of [-400 * 24 * HORA, -24 * HORA, -4 * HORA, -HORA, -MIN, 0, MIN, HORA, 4 * HORA, 24 * HORA, 200 * 24 * HORA]) {
+			for (const desvio of [
+				-400 * 24 * HORA,
+				-24 * HORA,
+				-4 * HORA,
+				-HORA,
+				-MIN,
+				0,
+				MIN,
+				HORA,
+				4 * HORA,
+				24 * HORA,
+				200 * 24 * HORA
+			]) {
 				const texto = paraCampoDataHora(PESAGEM + desvio);
 				const previa = preverSaldo(base, 50, texto);
 				const real = dominio(entrada, 50, texto);
@@ -103,13 +125,23 @@ describe('preverSaldo afirma o mesmo que o domínio', () => {
 		noFuso('UTC');
 		const entrada = rolo(PESAGEM);
 		const parcelas = parcelasDoSaldo(entrada);
-		expect(preverSaldo(descreverBase(parcelas, PESAGEM + 1), 50, '')).toEqual({ efeito: 'baixa', depoisG: 590 });
-		expect(preverSaldo(descreverBase(parcelas, PESAGEM - HORA), 50, '  ')).toEqual({ efeito: 'indeterminado', motivo: 'pesagem-futura' });
+		expect(preverSaldo(descreverBase(parcelas, PESAGEM + 1), 50, '')).toEqual({
+			efeito: 'baixa',
+			depoisG: 590
+		});
+		expect(preverSaldo(descreverBase(parcelas, PESAGEM - HORA), 50, '  ')).toEqual({
+			efeito: 'indeterminado',
+			motivo: 'pesagem-futura'
+		});
 	});
 
 	it('rolo nunca pesado: toda data baixa', () => {
 		noFuso('UTC');
-		const entrada: EntradaEstoque = { pesoInicialG: 1000, afericoes: [], impressoes: [{ gramas: 360, inicioEm: PESAGEM }] };
+		const entrada: EntradaEstoque = {
+			pesoInicialG: 1000,
+			afericoes: [],
+			impressoes: [{ gramas: 360, inicioEm: PESAGEM }]
+		};
 		const base = descreverBase(parcelasDoSaldo(entrada), PESAGEM + HORA);
 		const texto = paraCampoDataHora(PESAGEM - 900 * 24 * HORA);
 		expect(preverSaldo(base, 50, texto)).toEqual({ efeito: 'baixa', depoisG: 590 });
@@ -120,7 +152,10 @@ describe('preverSaldo afirma o mesmo que o domínio', () => {
 		noFuso('UTC');
 		const base = descreverBase(parcelasDoSaldo(rolo(PESAGEM)), PESAGEM + HORA);
 		for (const texto of ['amanhã', '2026-02-31T10:00', '2026-07-15', '2026-07-15T25:00']) {
-			expect(preverSaldo(base, 50, texto), texto).toEqual({ efeito: 'indeterminado', motivo: 'data-ilegivel' });
+			expect(preverSaldo(base, 50, texto), texto).toEqual({
+				efeito: 'indeterminado',
+				motivo: 'data-ilegivel'
+			});
 		}
 	});
 });
@@ -143,20 +178,30 @@ describe('virada de horário de verão no servidor', () => {
 			const texto = paraCampoDataHora(pesagem + desvio);
 			const previa = preverSaldo(base, 50, texto);
 			expect(previa.efeito, texto).not.toBe('indeterminado');
-			expect(previa.efeito === 'baixa' ? previa.depoisG : 640, texto).toBe(dominio(entrada, 50, texto));
+			expect(previa.efeito === 'baixa' ? previa.depoisG : 640, texto).toBe(
+				dominio(entrada, 50, texto)
+			);
 		}
 	});
 
 	it('nunca afirma o contrário do domínio, minuto a minuto, atravessando a virada', () => {
 		noFuso('America/New_York');
-		for (const pesagem of [VIRADA - 90 * MIN, VIRADA - MIN, VIRADA, VIRADA + 45 * MIN, VIRADA + 5 * HORA]) {
+		for (const pesagem of [
+			VIRADA - 90 * MIN,
+			VIRADA - MIN,
+			VIRADA,
+			VIRADA + 45 * MIN,
+			VIRADA + 5 * HORA
+		]) {
 			const entrada = rolo(pesagem);
 			const base = descreverBase(parcelasDoSaldo(entrada), pesagem + 30 * 24 * HORA);
 			for (let desvio = -8 * HORA; desvio <= 8 * HORA; desvio += 7 * MIN) {
 				const texto = paraCampoDataHora(pesagem + desvio);
 				const previa = preverSaldo(base, 50, texto);
 				if (previa.efeito === 'indeterminado') continue;
-				expect(previa.efeito === 'baixa' ? previa.depoisG : 640, `${pesagem} ${texto}`).toBe(dominio(entrada, 50, texto));
+				expect(previa.efeito === 'baixa' ? previa.depoisG : 640, `${pesagem} ${texto}`).toBe(
+					dominio(entrada, 50, texto)
+				);
 			}
 		}
 	});
@@ -165,15 +210,32 @@ describe('virada de horário de verão no servidor', () => {
 describe('arredondamento e limite em zero iguais aos do domínio', () => {
 	it('saldoArredondado devolve o mesmo que calcularRestante para as mesmas parcelas', () => {
 		const casos: [number, number[], number][] = [
-			[700, [40, 20], 50], [700, [0.04], 0.04], [700, [], 0.01], [700, [], 0.05], [700, [], 0.1],
-			[30, [], 50], [0, [], 50], [1000, [333.33, 333.33], 333.34], [12.3, [0.15, 0.15], 0.25]
+			[700, [40, 20], 50],
+			[700, [0.04], 0.04],
+			[700, [], 0.01],
+			[700, [], 0.05],
+			[700, [], 0.1],
+			[30, [], 50],
+			[0, [], 50],
+			[1000, [333.33, 333.33], 333.34],
+			[12.3, [0.15, 0.15], 0.25]
 		];
 		for (const [pesoG, anteriores, gramas] of casos) {
-			const entrada: EntradaEstoque = { pesoInicialG: 1000, afericoes: [{ pesoLiquidoG: pesoG, dataEm: 1000 }], impressoes: anteriores.map((g, n) => ({ gramas: g, inicioEm: 2000 + n })) };
+			const entrada: EntradaEstoque = {
+				pesoInicialG: 1000,
+				afericoes: [{ pesoLiquidoG: pesoG, dataEm: 1000 }],
+				impressoes: anteriores.map((g, n) => ({ gramas: g, inicioEm: 2000 + n }))
+			};
 			const p = parcelasDoSaldo(entrada);
 			expect(saldoArredondado(p.baseG, p.consumidoG)).toBe(calcularRestante(entrada).restanteG);
-			const real = calcularRestante({ ...entrada, impressoes: [...entrada.impressoes, { gramas, inicioEm: 9000 }] }).restanteG;
-			expect(saldoArredondado(p.baseG, p.consumidoG + gramas), `${pesoG} ${anteriores} ${gramas}`).toBe(real);
+			const real = calcularRestante({
+				...entrada,
+				impressoes: [...entrada.impressoes, { gramas, inicioEm: 9000 }]
+			}).restanteG;
+			expect(
+				saldoArredondado(p.baseG, p.consumidoG + gramas),
+				`${pesoG} ${anteriores} ${gramas}`
+			).toBe(real);
 		}
 	});
 

@@ -54,7 +54,13 @@ export const load: PageServerLoad = async ({ url }) => {
 	// O que está em cada máquina agora: os mesmos vínculos que a tela de
 	// Filamentos mostra, com o que se precisa para desenhar o rolo (cor do
 	// cadastro e quanto resta sobre a capacidade dele).
-	const rolos = new Map(db.select().from(schema.rolo).all().map((r) => [r.id, r]));
+	const rolos = new Map(
+		db
+			.select()
+			.from(schema.rolo)
+			.all()
+			.map((r) => [r.id, r])
+	);
 	const carregados = listarAtivos(db).flatMap((a) => {
 		const r = rolos.get(a.roloId);
 		if (!r) return [];
@@ -83,7 +89,9 @@ export const load: PageServerLoad = async ({ url }) => {
 		editando: editando
 			? { ...editando, impressoes: contarImpressoesDaImpressora(db, editando.id) }
 			: null,
-		excluindo: excluindo ? { ...excluindo, dependentes: dependentesDaImpressora(db, excluindo.id) } : null
+		excluindo: excluindo
+			? { ...excluindo, dependentes: dependentesDaImpressora(db, excluindo.id) }
+			: null
 	};
 };
 

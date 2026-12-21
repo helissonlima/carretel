@@ -151,7 +151,8 @@ function numeroDoCampo(
 	// `Number.isFinite` cobre NaN ("8OO" com letra O) e Infinity ("1e999") de uma
 	// vez — o segundo passava por qualquer guarda que só olhasse NaN e sinal, e
 	// um peso infinito ancoraria o estoque daquele rolo para sempre.
-	if (!Number.isFinite(valor)) return { ok: false, erro: `${nome}: "${texto}" não é um número`, campo };
+	if (!Number.isFinite(valor))
+		return { ok: false, erro: `${nome}: "${texto}" não é um número`, campo };
 	if (valor <= 0) return { ok: false, erro: `${nome} deve ser maior que zero`, campo };
 	return { ok: true, valor };
 }

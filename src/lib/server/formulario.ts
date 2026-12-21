@@ -22,7 +22,6 @@ export function textoParaNumero(texto: string): number {
 // Nome curto para o uso interno deste arquivo, que é onde ele nasceu.
 const paraNumero = textoParaNumero;
 
-
 /**
  * ── Criar e editar não são a mesma leitura de formulário ────────────────────
  *
@@ -90,9 +89,7 @@ export function campoNumericoOpcional(
 	if (opcoes.permiteZero ? valor < 0 : valor <= 0) {
 		return {
 			ok: false,
-			erro: opcoes.permiteZero
-				? `${nome} não pode ser negativo`
-				: `${nome} deve ser maior que zero`
+			erro: opcoes.permiteZero ? `${nome} não pode ser negativo` : `${nome} deve ser maior que zero`
 		};
 	}
 	return { ok: true, valor };

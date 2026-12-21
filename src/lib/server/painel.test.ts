@@ -5,10 +5,38 @@ const DIA = 86_400_000;
 const T0 = 1_754_700_000_000;
 
 const dados: ImpressaoResumo[] = [
-	{ inicioEm: T0, gramas: 149, duracaoS: 12960, status: 'sucesso', custoTotalCents: 2000, finalidade: 'estudio' },
-	{ inicioEm: T0 + DIA, gramas: 179, duracaoS: 16200, status: 'sucesso', custoTotalCents: 2400, finalidade: 'homelab' },
-	{ inicioEm: T0 + 2 * DIA, gramas: 30, duracaoS: 1800, status: 'falha', custoTotalCents: 400, finalidade: 'estudio' },
-	{ inicioEm: T0 - 30 * DIA, gramas: 999, duracaoS: 99999, status: 'sucesso', custoTotalCents: 9999, finalidade: 'outro' }
+	{
+		inicioEm: T0,
+		gramas: 149,
+		duracaoS: 12960,
+		status: 'sucesso',
+		custoTotalCents: 2000,
+		finalidade: 'estudio'
+	},
+	{
+		inicioEm: T0 + DIA,
+		gramas: 179,
+		duracaoS: 16200,
+		status: 'sucesso',
+		custoTotalCents: 2400,
+		finalidade: 'homelab'
+	},
+	{
+		inicioEm: T0 + 2 * DIA,
+		gramas: 30,
+		duracaoS: 1800,
+		status: 'falha',
+		custoTotalCents: 400,
+		finalidade: 'estudio'
+	},
+	{
+		inicioEm: T0 - 30 * DIA,
+		gramas: 999,
+		duracaoS: 99999,
+		status: 'sucesso',
+		custoTotalCents: 9999,
+		finalidade: 'outro'
+	}
 ];
 
 describe('resumoDoPeriodo', () => {
@@ -111,9 +139,30 @@ describe('resumoDoPeriodo com rateio de falhas', () => {
 	// resíduo, o painel mostra um centavo que não existe.
 	it('acerta o resíduo do arredondamento no maior balde', () => {
 		const empate: ImpressaoResumo[] = [
-			{ inicioEm: T0, gramas: 10, duracaoS: 3600, status: 'sucesso', custoTotalCents: 1000, finalidade: 'estudio' },
-			{ inicioEm: T0, gramas: 10, duracaoS: 3600, status: 'sucesso', custoTotalCents: 1000, finalidade: 'homelab' },
-			{ inicioEm: T0, gramas: 1, duracaoS: 10, status: 'falha', custoTotalCents: 1, finalidade: 'pessoal' }
+			{
+				inicioEm: T0,
+				gramas: 10,
+				duracaoS: 3600,
+				status: 'sucesso',
+				custoTotalCents: 1000,
+				finalidade: 'estudio'
+			},
+			{
+				inicioEm: T0,
+				gramas: 10,
+				duracaoS: 3600,
+				status: 'sucesso',
+				custoTotalCents: 1000,
+				finalidade: 'homelab'
+			},
+			{
+				inicioEm: T0,
+				gramas: 1,
+				duracaoS: 10,
+				status: 'falha',
+				custoTotalCents: 1,
+				finalidade: 'pessoal'
+			}
 		];
 		const r = resumoDoPeriodo(empate, ...janela, { rateioFalhas: true });
 		expect(r.porFinalidade).toEqual({ estudio: 1000, homelab: 1001 });
@@ -125,10 +174,38 @@ describe('resumoDoPeriodo com rateio de falhas', () => {
 	// maior: se caísse no primeiro, estudio viraria 102.
 	it('joga o resíduo no maior balde, não no primeiro', () => {
 		const desiguais: ImpressaoResumo[] = [
-			{ inicioEm: T0, gramas: 1, duracaoS: 60, status: 'sucesso', custoTotalCents: 101, finalidade: 'estudio' },
-			{ inicioEm: T0, gramas: 1, duracaoS: 60, status: 'sucesso', custoTotalCents: 100, finalidade: 'homelab' },
-			{ inicioEm: T0, gramas: 2, duracaoS: 60, status: 'sucesso', custoTotalCents: 200, finalidade: 'pessoal' },
-			{ inicioEm: T0, gramas: 1, duracaoS: 10, status: 'falha', custoTotalCents: 1, finalidade: 'outro' }
+			{
+				inicioEm: T0,
+				gramas: 1,
+				duracaoS: 60,
+				status: 'sucesso',
+				custoTotalCents: 101,
+				finalidade: 'estudio'
+			},
+			{
+				inicioEm: T0,
+				gramas: 1,
+				duracaoS: 60,
+				status: 'sucesso',
+				custoTotalCents: 100,
+				finalidade: 'homelab'
+			},
+			{
+				inicioEm: T0,
+				gramas: 2,
+				duracaoS: 60,
+				status: 'sucesso',
+				custoTotalCents: 200,
+				finalidade: 'pessoal'
+			},
+			{
+				inicioEm: T0,
+				gramas: 1,
+				duracaoS: 10,
+				status: 'falha',
+				custoTotalCents: 1,
+				finalidade: 'outro'
+			}
 		];
 		const r = resumoDoPeriodo(desiguais, ...janela, { rateioFalhas: true });
 		expect(r.porFinalidade).toEqual({ estudio: 101, homelab: 100, pessoal: 201 });
@@ -146,7 +223,14 @@ describe('resumoDoPeriodo com rateio de falhas', () => {
 	// (ou dividir por zero) sumiria com o gasto do período no relatório.
 	it('período sem nenhum sucesso mantém o custo visível em vez de sumir com ele', () => {
 		const soFalha: ImpressaoResumo[] = [
-			{ inicioEm: T0, gramas: 30, duracaoS: 1800, status: 'falha', custoTotalCents: 400, finalidade: 'estudio' }
+			{
+				inicioEm: T0,
+				gramas: 30,
+				duracaoS: 1800,
+				status: 'falha',
+				custoTotalCents: 400,
+				finalidade: 'estudio'
+			}
 		];
 		const r = resumoDoPeriodo(soFalha, ...janela, { rateioFalhas: true });
 		expect(r.fatorDesperdicio).toBe(1);

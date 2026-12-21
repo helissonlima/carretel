@@ -53,8 +53,7 @@ function bancoAntigo() {
 	return sqlite;
 }
 
-const fundir = (sqlite: Database.Database) =>
-	migrate(drizzle(sqlite), { migrationsFolder: RAIZ });
+const fundir = (sqlite: Database.Database) => migrate(drizzle(sqlite), { migrationsFolder: RAIZ });
 
 let sqlite: Database.Database;
 beforeEach(() => {
@@ -141,9 +140,7 @@ describe('fusão: os campos do filamento chegam no rolo', () => {
 	});
 
 	it('a tabela filamento deixa de existir', () => {
-		const tabelas = todos("SELECT name FROM sqlite_master WHERE type = 'table'").map(
-			(t) => t.name
-		);
+		const tabelas = todos("SELECT name FROM sqlite_master WHERE type = 'table'").map((t) => t.name);
 		expect(tabelas).not.toContain('filamento');
 		expect(tabelas).toContain('rolo');
 	});

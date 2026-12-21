@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+	check,
+	index,
+	integer,
+	primaryKey,
+	real,
+	sqliteTable,
+	text
+} from 'drizzle-orm/sqlite-core';
 
 const agora = sql`(unixepoch() * 1000)`;
 
@@ -99,28 +107,41 @@ export const rolo = sqliteTable('rolo', {
 });
 
 /** Localização escolhida pelo usuário; não altera estado físico nem consumo do rolo. */
-export const filamentoAtivo = sqliteTable('filamento_ativo', {
-	impressoraId: integer('impressora_id').notNull().references(() => impressora.id, { onDelete: 'cascade' }),
-	posicao: integer('posicao').notNull(),
-	roloId: integer('rolo_id').notNull().unique().references(() => rolo.id, { onDelete: 'cascade' })
-}, (t) => [
-	primaryKey({ columns: [t.impressoraId, t.posicao] }),
-	check('filamento_ativo_posicao_valida', sql`${t.posicao} in (1, 2, 3, 4)`)
-]);
+export const filamentoAtivo = sqliteTable(
+	'filamento_ativo',
+	{
+		impressoraId: integer('impressora_id')
+			.notNull()
+			.references(() => impressora.id, { onDelete: 'cascade' }),
+		posicao: integer('posicao').notNull(),
+		roloId: integer('rolo_id')
+			.notNull()
+			.unique()
+			.references(() => rolo.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		primaryKey({ columns: [t.impressoraId, t.posicao] }),
+		check('filamento_ativo_posicao_valida', sql`${t.posicao} in (1, 2, 3, 4)`)
+	]
+);
 
 // Pesagem na balança. Vira o novo ponto de partida do cálculo de restante.
-export const afericao = sqliteTable('afericao', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	roloId: integer('rolo_id')
-		.notNull()
-		.references(() => rolo.id),
-	pesoLiquidoG: real('peso_liquido_g').notNull(),
-	dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora),
-	observacao: text('observacao')
-}, (t) => [
-	// O saldo do rolo parte da última pesagem dele: busca por rolo, ordenada por data.
-	index('afericao_rolo_id_data_em_idx').on(t.roloId, t.dataEm)
-]);
+export const afericao = sqliteTable(
+	'afericao',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		roloId: integer('rolo_id')
+			.notNull()
+			.references(() => rolo.id),
+		pesoLiquidoG: real('peso_liquido_g').notNull(),
+		dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora),
+		observacao: text('observacao')
+	},
+	(t) => [
+		// O saldo do rolo parte da última pesagem dele: busca por rolo, ordenada por data.
+		index('afericao_rolo_id_data_em_idx').on(t.roloId, t.dataEm)
+	]
+);
 
 export const peca = sqliteTable('peca', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
@@ -131,95 +152,103 @@ export const peca = sqliteTable('peca', {
 	criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora)
 });
 
-export const impressao = sqliteTable('impressao', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	pecaId: integer('peca_id').references(() => peca.id),
-	nomeLivre: text('nome_livre').notNull(),
-	impressoraId: integer('impressora_id')
-		.notNull()
-		.references(() => impressora.id),
-	roloId: integer('rolo_id')
-		.notNull()
-		.references(() => rolo.id),
-	inicioEm: integer('inicio_em', { mode: 'timestamp_ms' }).notNull(),
-	fimEm: integer('fim_em', { mode: 'timestamp_ms' }),
-	duracaoS: integer('duracao_s').notNull(),
-	gramas: real('gramas').notNull(),
-	status: text('status', { enum: ['sucesso', 'falha', 'cancelada'] })
-		.notNull()
-		.default('sucesso'),
-	motivoFalha: text('motivo_falha'),
-	camadaMm: real('camada_mm'),
-	paredes: integer('paredes'),
-	infillPct: integer('infill_pct'),
-	bicoMm: real('bico_mm'),
-	placaBuild: text('placa_build'),
-	finalidade: text('finalidade', {
-		enum: ['estudio', 'homelab', 'conteudo', 'pessoal', 'outro']
-	})
-		.notNull()
-		.default('outro'),
-	imagemPath: text('imagem_path'),
-	origem: text('origem', { enum: ['manual', 'ocr', 'nuvem'] })
-		.notNull()
-		.default('manual'),
-	taskIdNuvem: text('task_id_nuvem').unique(),
-	/**
-	 * Qual plate do arquivo rodou nesta impressão.
-	 *
-	 * É o campo que torna possível a única distinção que o dono aceita: nome de
-	 * modelo repetido significa MESMO ARQUIVO, não mesma peça — a plate pode ter
-	 * outro conteúdo em cada tarefa (peças complementares, uma plate mais cheia
-	 * que a outra). Com o índice, **a mesma plate impressa duas vezes é
-	 * comparável**, e plates diferentes do mesmo projeto continuam sendo
-	 * complementares, lado a lado e sem soma.
-	 *
-	 * **Anulável porque o histórico já gravado não a tem**: as impressões
-	 * importadas antes desta rodada nasceram sem o campo, e inventar um valor
-	 * para elas seria afirmar parentesco que ninguém declarou. `null` se lê
-	 * "plate não identificada" na tela, e é assim que ela aparece.
-	 */
-	indicePlate: integer('indice_plate'),
-	/**
-	 * O identificador do projeto na nuvem (`designId`), guardado como texto.
-	 *
-	 * É a chave real do agrupamento: sobrevive a renomear o modelo e não
-	 * confunde dois projetos de nome parecido — ao contrário de `nomeLivre`, que
-	 * é texto livre e chega às vezes com espaço no fim.
-	 *
-	 * Texto, e não número, pelo mesmo motivo de `taskIdNuvem`: id de API não
-	 * entra em aritmética. `null` quando o arquivo é do próprio usuário (a nuvem
-	 * manda `0`, que é a AUSÊNCIA de projeto) ou quando a linha é anterior a
-	 * esta rodada.
-	 */
-	projetoIdNuvem: text('projeto_id_nuvem'),
-	observacoes: text('observacoes'),
-	// Custo CONGELADO no momento do registro. Mudar a tarifa de energia hoje
-	// não pode reescrever o custo de uma peça impressa em março.
-	custoFilamentoCents: integer('custo_filamento_cents').notNull().default(0),
-	custoEnergiaCents: integer('custo_energia_cents').notNull().default(0),
-	custoDepreciacaoCents: integer('custo_depreciacao_cents').notNull().default(0),
-	custoManutencaoCents: integer('custo_manutencao_cents').notNull().default(0),
-	custoTotalCents: integer('custo_total_cents').notNull().default(0),
-	criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora)
-}, (t) => [
-	// Estoque do rolo e horímetro da impressora somam impressões por chave
-	// estrangeira a cada leitura; sem índice, cada soma varria a tabela inteira.
-	index('impressao_rolo_id_idx').on(t.roloId),
-	index('impressao_impressora_id_idx').on(t.impressoraId),
-	index('impressao_inicio_em_idx').on(t.inicioEm)
-]);
+export const impressao = sqliteTable(
+	'impressao',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		pecaId: integer('peca_id').references(() => peca.id),
+		nomeLivre: text('nome_livre').notNull(),
+		impressoraId: integer('impressora_id')
+			.notNull()
+			.references(() => impressora.id),
+		roloId: integer('rolo_id')
+			.notNull()
+			.references(() => rolo.id),
+		inicioEm: integer('inicio_em', { mode: 'timestamp_ms' }).notNull(),
+		fimEm: integer('fim_em', { mode: 'timestamp_ms' }),
+		duracaoS: integer('duracao_s').notNull(),
+		gramas: real('gramas').notNull(),
+		status: text('status', { enum: ['sucesso', 'falha', 'cancelada'] })
+			.notNull()
+			.default('sucesso'),
+		motivoFalha: text('motivo_falha'),
+		camadaMm: real('camada_mm'),
+		paredes: integer('paredes'),
+		infillPct: integer('infill_pct'),
+		bicoMm: real('bico_mm'),
+		placaBuild: text('placa_build'),
+		finalidade: text('finalidade', {
+			enum: ['estudio', 'homelab', 'conteudo', 'pessoal', 'outro']
+		})
+			.notNull()
+			.default('outro'),
+		imagemPath: text('imagem_path'),
+		origem: text('origem', { enum: ['manual', 'ocr', 'nuvem'] })
+			.notNull()
+			.default('manual'),
+		taskIdNuvem: text('task_id_nuvem').unique(),
+		/**
+		 * Qual plate do arquivo rodou nesta impressão.
+		 *
+		 * É o campo que torna possível a única distinção que o dono aceita: nome de
+		 * modelo repetido significa MESMO ARQUIVO, não mesma peça — a plate pode ter
+		 * outro conteúdo em cada tarefa (peças complementares, uma plate mais cheia
+		 * que a outra). Com o índice, **a mesma plate impressa duas vezes é
+		 * comparável**, e plates diferentes do mesmo projeto continuam sendo
+		 * complementares, lado a lado e sem soma.
+		 *
+		 * **Anulável porque o histórico já gravado não a tem**: as impressões
+		 * importadas antes desta rodada nasceram sem o campo, e inventar um valor
+		 * para elas seria afirmar parentesco que ninguém declarou. `null` se lê
+		 * "plate não identificada" na tela, e é assim que ela aparece.
+		 */
+		indicePlate: integer('indice_plate'),
+		/**
+		 * O identificador do projeto na nuvem (`designId`), guardado como texto.
+		 *
+		 * É a chave real do agrupamento: sobrevive a renomear o modelo e não
+		 * confunde dois projetos de nome parecido — ao contrário de `nomeLivre`, que
+		 * é texto livre e chega às vezes com espaço no fim.
+		 *
+		 * Texto, e não número, pelo mesmo motivo de `taskIdNuvem`: id de API não
+		 * entra em aritmética. `null` quando o arquivo é do próprio usuário (a nuvem
+		 * manda `0`, que é a AUSÊNCIA de projeto) ou quando a linha é anterior a
+		 * esta rodada.
+		 */
+		projetoIdNuvem: text('projeto_id_nuvem'),
+		observacoes: text('observacoes'),
+		// Custo CONGELADO no momento do registro. Mudar a tarifa de energia hoje
+		// não pode reescrever o custo de uma peça impressa em março.
+		custoFilamentoCents: integer('custo_filamento_cents').notNull().default(0),
+		custoEnergiaCents: integer('custo_energia_cents').notNull().default(0),
+		custoDepreciacaoCents: integer('custo_depreciacao_cents').notNull().default(0),
+		custoManutencaoCents: integer('custo_manutencao_cents').notNull().default(0),
+		custoTotalCents: integer('custo_total_cents').notNull().default(0),
+		criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora)
+	},
+	(t) => [
+		// Estoque do rolo e horímetro da impressora somam impressões por chave
+		// estrangeira a cada leitura; sem índice, cada soma varria a tabela inteira.
+		index('impressao_rolo_id_idx').on(t.roloId),
+		index('impressao_impressora_id_idx').on(t.impressoraId),
+		index('impressao_inicio_em_idx').on(t.inicioEm)
+	]
+);
 
-export const manutencao = sqliteTable('manutencao', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	impressoraId: integer('impressora_id')
-		.notNull()
-		.references(() => impressora.id),
-	tipo: text('tipo', {
-		enum: ['bico', 'placa', 'correia', 'lubrificacao', 'outro']
-	}).notNull(),
-	descricao: text('descricao'),
-	custoCents: integer('custo_cents').notNull().default(0),
-	horimetroHoras: real('horimetro_horas').notNull().default(0),
-	dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora)
-}, (t) => [index('manutencao_impressora_id_idx').on(t.impressoraId)]);
+export const manutencao = sqliteTable(
+	'manutencao',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		impressoraId: integer('impressora_id')
+			.notNull()
+			.references(() => impressora.id),
+		tipo: text('tipo', {
+			enum: ['bico', 'placa', 'correia', 'lubrificacao', 'outro']
+		}).notNull(),
+		descricao: text('descricao'),
+		custoCents: integer('custo_cents').notNull().default(0),
+		horimetroHoras: real('horimetro_horas').notNull().default(0),
+		dataEm: integer('data_em', { mode: 'timestamp_ms' }).notNull().default(agora)
+	},
+	(t) => [index('manutencao_impressora_id_idx').on(t.impressoraId)]
+);

@@ -74,7 +74,12 @@ describe('lerRecorte — finalidade e status', () => {
 	});
 
 	it('finalidade desconhecida não filtra nada', () => {
-		for (const q of ['?finalidade=estúdio', '?finalidade=ESTUDIO', '?finalidade=lixo', '?finalidade=']) {
+		for (const q of [
+			'?finalidade=estúdio',
+			'?finalidade=ESTUDIO',
+			'?finalidade=lixo',
+			'?finalidade='
+		]) {
 			expect(ler(q).finalidade).toBe('todas');
 		}
 	});
@@ -147,7 +152,9 @@ describe('lerRecorte — entrada hostil não vira exceção nem valor fora da li
 		it(`sobrevive a "${q}"`, () => {
 			const r = ler(q, [1]);
 			expect(['tudo', '7', '30', '90', '365']).toContain(r.periodo);
-			expect(['todas', 'estudio', 'homelab', 'conteudo', 'pessoal', 'outro']).toContain(r.finalidade);
+			expect(['todas', 'estudio', 'homelab', 'conteudo', 'pessoal', 'outro']).toContain(
+				r.finalidade
+			);
 			expect(['todos', 'sucesso', 'falha', 'cancelada']).toContain(r.status);
 			expect(r.roloId === null || Number.isInteger(r.roloId)).toBe(true);
 			expect(Number.isInteger(r.pagina)).toBe(true);
@@ -202,7 +209,12 @@ describe('subtotal', () => {
 	});
 
 	it('arredonda as gramas em uma casa, como o resto do sistema', () => {
-		expect(subtotal([{ custoTotalCents: 0, gramas: 0.1 }, { custoTotalCents: 0, gramas: 0.2 }]).gramas).toBe(0.3);
+		expect(
+			subtotal([
+				{ custoTotalCents: 0, gramas: 0.1 },
+				{ custoTotalCents: 0, gramas: 0.2 }
+			]).gramas
+		).toBe(0.3);
 	});
 });
 
@@ -263,9 +275,9 @@ describe('textoDoRecorte', () => {
 	});
 
 	it('uma impressão só não vira plural', () => {
-		expect(textoDoRecorte(recorteVazio(), { impressoes: 1, custoTotalCents: 605, gramas: 47.7 })).toBe(
-			'1 impressão · R$ 6,05 · 47,7 g'
-		);
+		expect(
+			textoDoRecorte(recorteVazio(), { impressoes: 1, custoTotalCents: 605, gramas: 47.7 })
+		).toBe('1 impressão · R$ 6,05 · 47,7 g');
 	});
 
 	it('recorte sem nada diz que não achou, sem números zerados', () => {

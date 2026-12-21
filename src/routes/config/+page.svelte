@@ -20,13 +20,17 @@
 	senão baixar o catálogo ou mexer no token escreveria só "salvo".
 -->
 {#if form?.erroCatalogo}
-	<p class="retorno retorno--falha" role="alert"><Icone nome="falha" />{frase(form.erroCatalogo)}</p>
+	<p class="retorno retorno--falha" role="alert">
+		<Icone nome="falha" />{frase(form.erroCatalogo)}
+	</p>
 {:else if form?.avisoCatalogo}
 	<p class="retorno" role="status"><Icone nome="sucesso" />{frase(form.avisoCatalogo)}</p>
 {:else if form?.avisoToken}
 	<p class="retorno" role="status"><Icone nome="sucesso" />{frase(form.avisoToken)}</p>
 {:else if form?.avisoTarifa}
-	<p class="retorno retorno--atencao" role="status"><Icone nome="alerta" />{frase(form.avisoTarifa)}</p>
+	<p class="retorno retorno--atencao" role="status">
+		<Icone nome="alerta" />{frase(form.avisoTarifa)}
+	</p>
 {:else if form?.sucesso}
 	<p class="retorno" role="status"><Icone nome="sucesso" />Configurações salvas.</p>
 {/if}
@@ -83,8 +87,8 @@
 				<summary>Fontes do catálogo</summary>
 				<p class="nota">
 					Catálogo base Bambu com {data.catalogo.itens} referências, atualizado em {data.catalogo
-						.geradoEm} (commit {data.catalogo.commit.slice(0, 12)}). Derivado de {data.catalogo.fonte},
-					sob licença {data.catalogo.licenca}. O arquivo fica em {data.catalogo.caminho}.
+						.geradoEm} (commit {data.catalogo.commit.slice(0, 12)}). Derivado de {data.catalogo
+						.fonte}, sob licença {data.catalogo.licenca}. O arquivo fica em {data.catalogo.caminho}.
 				</p>
 			</details>
 		{:else if data.catalogo.estado === 'ausente'}

@@ -45,32 +45,80 @@ function semear(pesagemG: number, depois: number[]) {
 	db.insert(schema.config).values({ id: 1, tarifaKwhCents: 100 }).run();
 	impressoraId = db
 		.insert(schema.impressora)
-		.values({ nome: 'Impressora de teste', modelo: 'Modelo fictício', precoCompraCents: 300_000, vidaUtilHoras: 6000, potenciaMediaW: 120 })
+		.values({
+			nome: 'Impressora de teste',
+			modelo: 'Modelo fictício',
+			precoCompraCents: 300_000,
+			vidaUtilHoras: 6000,
+			potenciaMediaW: 120
+		})
 		.returning()
 		.get().id;
 	roloId = db
 		.insert(schema.rolo)
-		.values({ codigo: 'TESTE-PLA-CINZA', marca: 'Marca de teste', material: 'PLA', cor: 'Cinza', corHex: '#7C8798', densidade: 1.24, precoPagoCents: 10_000, pesoLiquidoInicialG: 1000, pesoCarretelG: 250, status: 'aberto' })
+		.values({
+			codigo: 'TESTE-PLA-CINZA',
+			marca: 'Marca de teste',
+			material: 'PLA',
+			cor: 'Cinza',
+			corHex: '#7C8798',
+			densidade: 1.24,
+			precoPagoCents: 10_000,
+			pesoLiquidoInicialG: 1000,
+			pesoCarretelG: 250,
+			status: 'aberto'
+		})
 		.returning()
 		.get().id;
-	db.insert(schema.afericao).values({ roloId, pesoLiquidoG: pesagemG, dataEm: new Date(PESAGEM) }).run();
+	db.insert(schema.afericao)
+		.values({ roloId, pesoLiquidoG: pesagemG, dataEm: new Date(PESAGEM) })
+		.run();
 	depois.forEach((gramas, n) =>
-		registrarImpressao(db, { nomeLivre: `Peça anterior ${n + 1}`, impressoraId, roloId, inicioEm: PESAGEM + (n + 1) * DIA, duracaoS: 1800, gramas, status: 'sucesso', finalidade: 'estudio', origem: 'manual' })
+		registrarImpressao(db, {
+			nomeLivre: `Peça anterior ${n + 1}`,
+			impressoraId,
+			roloId,
+			inicioEm: PESAGEM + (n + 1) * DIA,
+			duracaoS: 1800,
+			gramas,
+			status: 'sucesso',
+			finalidade: 'estudio',
+			origem: 'manual'
+		})
 	);
 }
 
-type Resposta = { sucesso?: boolean; registro?: { id: number; custoTotalCents: number; custoFilamentoCents: number }; saldo?: { antesG: number; depoisG: number } | null };
+type Resposta = {
+	sucesso?: boolean;
+	registro?: { id: number; custoTotalCents: number; custoFilamentoCents: number };
+	saldo?: { antesG: number; depoisG: number } | null;
+};
 
 /** Registra pela action e devolve a resposta e o texto da tela de resultado feita com ela. */
 async function registrar(campos: Record<string, string>) {
 	const form = new FormData();
 	form.set(CAMPO_ENVIO, novoEnvio());
-	const valores = { nomeLivre: 'Suporte de teste', impressoraId: String(impressoraId), roloId: String(roloId), gramas: '50', duracao: '1:30', status: 'sucesso', finalidade: 'estudio', inicioEm: '', ...campos };
+	const valores = {
+		nomeLivre: 'Suporte de teste',
+		impressoraId: String(impressoraId),
+		roloId: String(roloId),
+		gramas: '50',
+		duracao: '1:30',
+		status: 'sucesso',
+		finalidade: 'estudio',
+		inicioEm: '',
+		...campos
+	};
 	for (const [k, v] of Object.entries(valores)) form.set(k, v);
-	const request = new Request('http://localhost/impressoes/nova?/criar', { method: 'POST', body: form });
+	const request = new Request('http://localhost/impressoes/nova?/criar', {
+		method: 'POST',
+		body: form
+	});
 	const resposta = (await nova.actions.criar!({ request } as never)) as Resposta;
 	const data = await nova.load({} as never);
-	const { body } = render(NovaImpressao, { props: { data: data as never, form: resposta as never } });
+	const { body } = render(NovaImpressao, {
+		props: { data: data as never, form: resposta as never }
+	});
 	const tela = body
 		.replace(/<!--.*?-->/gs, '')
 		.replace(/<[^>]+>/g, ' ')
@@ -113,7 +161,11 @@ describe('resultado do registro: a causa do saldo que não mudou', () => {
 		const { resposta, tela } = await registrar({});
 		// O registro é permitido e gravado, com custo.
 		expect(resposta.sucesso).toBe(true);
-		const gravada = db.select().from(schema.impressao).where(eq(schema.impressao.id, resposta.registro!.id)).get();
+		const gravada = db
+			.select()
+			.from(schema.impressao)
+			.where(eq(schema.impressao.id, resposta.registro!.id))
+			.get();
 		expect(gravada?.gramas).toBe(50);
 		expect(resposta.registro?.custoFilamentoCents).toBe(500);
 		expect(resposta.saldo).toMatchObject({ antesG: 0, depoisG: 0 });

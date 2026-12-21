@@ -1,0 +1,9 @@
+node_modules
+build
+.svelte-kit
+drizzle
+package-lock.json
+static
+scripts/*.json
+catalogo-*.json
+uploads

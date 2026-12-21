@@ -602,8 +602,12 @@ describe('criarRolo', () => {
 	it('preserva referência exata do catálogo e deixa compras manuais sem referência', () => {
 		const resultado = criarRolo(ctx.db, compra({ catalogoItemId: 'ofd:esun_3d:preto' }));
 		expect(resultado.ok).toBe(true);
-		const novo = resultado.ok && ctx.db.select().from(schema.rolo).where(eq(schema.rolo.id, resultado.id)).get();
-		expect(novo && ('catalogoItemId' in novo ? novo.catalogoItemId : undefined)).toBe('ofd:esun_3d:preto');
+		const novo =
+			resultado.ok &&
+			ctx.db.select().from(schema.rolo).where(eq(schema.rolo.id, resultado.id)).get();
+		expect(novo && ('catalogoItemId' in novo ? novo.catalogoItemId : undefined)).toBe(
+			'ofd:esun_3d:preto'
+		);
 		const anterior = ctx.db.select().from(schema.rolo).where(eq(schema.rolo.id, ctx.roloId)).get()!;
 		expect('catalogoItemId' in anterior ? anterior.catalogoItemId : undefined).toBeNull();
 	});

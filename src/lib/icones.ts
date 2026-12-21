@@ -107,7 +107,8 @@ export const ICONES = {
 	conteudo:
 		'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path class="m" d="M10.2 9.1v5.8l5.1-2.9z"/>',
 	pessoal: '<circle cx="12" cy="8" r="3.6"/><path d="M4.75 20.25a7.25 7.25 0 0 1 14.5 0"/>',
-	outro: '<path d="M12 3.25 19.6 7.6v8.8L12 20.75 4.4 16.4V7.6z"/><circle cx="12" cy="12" r="2.75"/>',
+	outro:
+		'<path d="M12 3.25 19.6 7.6v8.8L12 20.75 4.4 16.4V7.6z"/><circle cx="12" cy="12" r="2.75"/>',
 
 	// ── utilitários ────────────────────────────────────────────────────────
 	buscar: '<circle cx="10.75" cy="10.75" r="6.5"/><path d="M15.75 15.75 20.25 20.25"/>',

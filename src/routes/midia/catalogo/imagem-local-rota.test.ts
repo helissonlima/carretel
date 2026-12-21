@@ -24,7 +24,9 @@ const { GET } = await import('./[arquivo]/+server');
 const pedir = (arquivo: string, cabecalhos: Record<string, string> = {}) =>
 	GET({
 		params: { arquivo },
-		request: new Request(`http://localhost/midia/catalogo/${encodeURIComponent(arquivo)}`, { headers: cabecalhos })
+		request: new Request(`http://localhost/midia/catalogo/${encodeURIComponent(arquivo)}`, {
+			headers: cabecalhos
+		})
 	} as never) as Promise<Response>;
 
 describe('GET /midia/catalogo/[arquivo]', () => {

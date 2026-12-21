@@ -30,13 +30,7 @@ interface Semente {
 	status?: 'sucesso' | 'falha' | 'cancelada';
 }
 
-function semear(
-	nome: string,
-	quando: number,
-	cents: number,
-	gramas: number,
-	extra: Semente = {}
-) {
+function semear(nome: string, quando: number, cents: number, gramas: number, extra: Semente = {}) {
 	const [linha] = db
 		.insert(schema.impressao)
 		.values({
@@ -78,7 +72,12 @@ interface Retorno {
 		mesmaPlate: Irma[];
 		outrasPlates: Irma[];
 		semIndice: Irma[];
-		variacao: { comparaveis: number; menorCents: number; maiorCents: number; pct: number | null } | null;
+		variacao: {
+			comparaveis: number;
+			menorCents: number;
+			maiorCents: number;
+			pct: number | null;
+		} | null;
 	};
 }
 
@@ -109,7 +108,13 @@ beforeEach(() => {
 
 	const [rol] = db
 		.insert(schema.rolo)
-		.values({ codigo: 'PLA-PRETO-01', marca: 'Bambu', material: 'PLA', cor: 'Preto', corHex: '#123456' })
+		.values({
+			codigo: 'PLA-PRETO-01',
+			marca: 'Bambu',
+			material: 'PLA',
+			cor: 'Preto',
+			corHex: '#123456'
+		})
 		.returning()
 		.all();
 	idRolo = rol.id;

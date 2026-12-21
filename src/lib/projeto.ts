@@ -202,7 +202,10 @@ export function lerDoProjeto<T extends ImpressaoDoProjeto>(
  * rodou, e comparar uma peça que abortou aos 3 minutos com uma que terminou
  * mede o momento do aborto, não a consistência da plate.
  */
-function variar(atual: ImpressaoDoProjeto, mesmaPlate: ImpressaoDoProjeto[]): VariacaoDaPlate | null {
+function variar(
+	atual: ImpressaoDoProjeto,
+	mesmaPlate: ImpressaoDoProjeto[]
+): VariacaoDaPlate | null {
 	const custos = [atual, ...mesmaPlate]
 		.filter((i) => i.status === 'sucesso')
 		.map((i) => i.custoTotalCents);

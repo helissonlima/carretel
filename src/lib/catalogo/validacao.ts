@@ -14,9 +14,7 @@ import { enderecoDeImagemValido } from './imagem-local.ts';
  * como PLA Silk e PLA Silk+ viraram o mesmo filamento). Coisa cosmética, como
  * faltar alias de busca, não derruba o catálogo inteiro.
  */
-export type Validacao =
-	| { ok: true; catalogo: Catalogo }
-	| { ok: false; erro: string };
+export type Validacao = { ok: true; catalogo: Catalogo } | { ok: false; erro: string };
 
 const ehTexto = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const ehNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -28,19 +26,32 @@ function validarItem(bruto: unknown, posicao: number): string | null {
 	if (!ehTexto(i.id)) return `item ${posicao} sem id`;
 	if (!ehTexto(i.marca)) return `item ${i.id} sem marca`;
 	if (!ehTexto(i.material)) return `item ${i.id} sem material`;
-	if (i.corAlias != null && typeof i.corAlias !== 'string') return `item ${i.id} com alias inválido`;
-	if (i.densidadeEstimada !== undefined && typeof i.densidadeEstimada !== 'boolean') return `item ${i.id} com indicação de densidade inválida`;
-	if (i.fonteCatalogo !== undefined && (typeof i.fonteCatalogo !== 'string' || !['bambu', 'ofd', 'manual'].includes(i.fonteCatalogo))) return `item ${i.id} com fonte inválida`;
-	if (i.codigosCorBambu !== undefined && (!Array.isArray(i.codigosCorBambu) || !i.codigosCorBambu.every(ehTexto))) return `item ${i.id} com códigos de cor inválidos`;
+	if (i.corAlias != null && typeof i.corAlias !== 'string')
+		return `item ${i.id} com alias inválido`;
+	if (i.densidadeEstimada !== undefined && typeof i.densidadeEstimada !== 'boolean')
+		return `item ${i.id} com indicação de densidade inválida`;
+	if (
+		i.fonteCatalogo !== undefined &&
+		(typeof i.fonteCatalogo !== 'string' || !['bambu', 'ofd', 'manual'].includes(i.fonteCatalogo))
+	)
+		return `item ${i.id} com fonte inválida`;
+	if (
+		i.codigosCorBambu !== undefined &&
+		(!Array.isArray(i.codigosCorBambu) || !i.codigosCorBambu.every(ehTexto))
+	)
+		return `item ${i.id} com códigos de cor inválidos`;
 	const externo = i.fonteCatalogo === 'ofd' || i.fonteCatalogo === 'manual';
-	if (!(externo && i.codigoBambu === '') && !ehTexto(i.codigoBambu)) return `item ${i.id} sem código Bambu`;
+	if (!(externo && i.codigoBambu === '') && !ehTexto(i.codigoBambu))
+		return `item ${i.id} sem código Bambu`;
 	if (!(externo && i.codigoBambu === '') && !/^GF[A-Z]+[0-9]+$/.test(String(i.codigoBambu))) {
 		return `item ${i.id} com código fora do padrão: ${i.codigoBambu}`;
 	}
 	if (i.cor !== null && !ehTexto(i.cor)) return `item ${i.id} com cor inválida`;
 	if (!ehNumero(i.densidade) || i.densidade <= 0) return `item ${i.id} sem densidade utilizável`;
-	if (!(externo && i.tempBico === null) && (!ehNumero(i.tempBico) || i.tempBico <= 0)) return `item ${i.id} sem temperatura de bico`;
-	if (!(externo && i.tempMesa === null) && (!ehNumero(i.tempMesa) || i.tempMesa < 0)) return `item ${i.id} sem temperatura de mesa`;
+	if (!(externo && i.tempBico === null) && (!ehNumero(i.tempBico) || i.tempBico <= 0))
+		return `item ${i.id} sem temperatura de bico`;
+	if (!(externo && i.tempMesa === null) && (!ehNumero(i.tempMesa) || i.tempMesa < 0))
+		return `item ${i.id} sem temperatura de mesa`;
 	// Bico mais frio que mesa é o sintoma de bico e mesa trocados na geração —
 	// erro silencioso que só apareceria no filamento derretendo errado.
 	if (ehNumero(i.tempBico) && ehNumero(i.tempMesa) && i.tempBico <= i.tempMesa) {

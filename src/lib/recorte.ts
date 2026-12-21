@@ -141,7 +141,11 @@ export interface OpcoesRecorte {
 export function lerRecorte(params: URLSearchParams, opcoes: OpcoesRecorte = {}): Recorte {
 	// `get` devolve a PRIMEIRA ocorrência: `?periodo=30&periodo=tudo` fica com
 	// 30, que é a mesma regra que a visualização já usa para o parâmetro dela.
-	const periodo = daLista(params.get(PARAM.periodo), PERIODOS.map((p) => p.valor)) ?? 'tudo';
+	const periodo =
+		daLista(
+			params.get(PARAM.periodo),
+			PERIODOS.map((p) => p.valor)
+		) ?? 'tudo';
 	const finalidade = daLista(params.get(PARAM.finalidade), FINALIDADES);
 	const status = daLista(params.get(PARAM.status), STATUS);
 

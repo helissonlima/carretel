@@ -47,7 +47,10 @@ export function pedacoDoCodigo(texto: string, tamanho: number, reserva: string):
 	const semAcento = String(texto ?? '')
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '');
-	const palavras = semAcento.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+	const palavras = semAcento
+		.toUpperCase()
+		.split(/[^A-Z0-9]+/)
+		.filter(Boolean);
 	const pedaco = (palavras[0] ?? '').slice(0, tamanho);
 	return pedaco || reserva;
 }
@@ -79,7 +82,12 @@ export function contador(n: number): string {
 export function proximoCodigo(tipo: TipoDoRolo, usados: Iterable<string>): string {
 	const prefixo = prefixoDoCodigo(tipo);
 	const ocupados = new Set<string>();
-	for (const c of usados) ocupados.add(String(c ?? '').trim().toUpperCase());
+	for (const c of usados)
+		ocupados.add(
+			String(c ?? '')
+				.trim()
+				.toUpperCase()
+		);
 
 	for (let n = 1; ; n++) {
 		const candidato = `${prefixo}-${contador(n)}`;

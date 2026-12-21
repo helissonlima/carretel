@@ -29,7 +29,8 @@ export function nivelDoRolo(fracao: number | null | undefined): NivelDoRolo {
 	const f = Math.min(1, fracao);
 	let melhor = 0;
 	for (let n = 1; n < 7; n++) {
-		if (Math.abs(ENCHIMENTO_DO_NIVEL[n] - f) < Math.abs(ENCHIMENTO_DO_NIVEL[melhor] - f)) melhor = n;
+		if (Math.abs(ENCHIMENTO_DO_NIVEL[n] - f) < Math.abs(ENCHIMENTO_DO_NIVEL[melhor] - f))
+			melhor = n;
 	}
 	return (melhor + 1) as NivelDoRolo;
 }

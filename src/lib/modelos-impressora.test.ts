@@ -171,7 +171,10 @@ describe('da lista para o texto gravado', () => {
 		expect(escolhaDoModelo('A1')).toEqual({ escolha: 'bambu-a1', outro: '' });
 		expect(escolhaDoModelo('bambu-p1p')).toEqual({ escolha: 'bambu-p1p', outro: '' });
 		expect(escolhaDoModelo('Prusa MK4')).toEqual({ escolha: OUTRO_MODELO, outro: 'Prusa MK4' });
-		expect(escolhaDoModelo(OUTRO_MODELO, 'Voron')).toEqual({ escolha: OUTRO_MODELO, outro: 'Voron' });
+		expect(escolhaDoModelo(OUTRO_MODELO, 'Voron')).toEqual({
+			escolha: OUTRO_MODELO,
+			outro: 'Voron'
+		});
 		expect(escolhaDoModelo('')).toEqual({ escolha: '', outro: '' });
 	});
 });

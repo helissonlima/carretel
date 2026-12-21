@@ -139,7 +139,12 @@ describe('mesmoProjeto — o identificador manda, o nome é o último recurso', 
 });
 
 describe('lerDoProjeto — a mesma plate, e as outras', () => {
-	const plate = (id: number, indice: number | null, cents: number, over: Record<string, unknown> = {}) =>
+	const plate = (
+		id: number,
+		indice: number | null,
+		cents: number,
+		over: Record<string, unknown> = {}
+	) =>
 		linha(id, 'MagicTray', 10_000 - id, {
 			indicePlate: indice,
 			projetoIdNuvem: '500',

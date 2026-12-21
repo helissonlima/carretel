@@ -31,6 +31,8 @@ export function salvarESair(destino: () => string): SubmitFunction {
 }
 
 /** Enviar sem reiniciar o formulário: os campos continuam mostrando o que foi salvo. */
-export const manterCampos: SubmitFunction = () => async ({ update }) => {
-	await update({ reset: false });
-};
+export const manterCampos: SubmitFunction =
+	() =>
+	async ({ update }) => {
+		await update({ reset: false });
+	};

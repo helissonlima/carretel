@@ -90,9 +90,9 @@ describe('compararSobra · o que o rolo rendeu contra o que o fatiador estimava'
 	});
 
 	it('o corte é o peso inicial, e ele é o mesmo dos dois lados da borda', () => {
-		expect(compararSobra({ estimadaG: 1, realG: 0, pesoInicialG: PESO_RELEVANTE_G }).relevante).toBe(
-			true
-		);
+		expect(
+			compararSobra({ estimadaG: 1, realG: 0, pesoInicialG: PESO_RELEVANTE_G }).relevante
+		).toBe(true);
 		expect(
 			compararSobra({ estimadaG: 1, realG: 0, pesoInicialG: PESO_RELEVANTE_G - 1 }).relevante
 		).toBe(false);

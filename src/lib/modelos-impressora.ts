@@ -255,10 +255,7 @@ export function textoDoModelo(escolha: string, outro = ''): string {
  * Um modelo do catálogo seleciona a opção dele; qualquer outro texto abre em
  * "Outro modelo…" com o texto no campo livre. Vazio é "nada escolhido".
  */
-export function escolhaDoModelo(
-	valor: string,
-	outro = ''
-): { escolha: string; outro: string } {
+export function escolhaDoModelo(valor: string, outro = ''): { escolha: string; outro: string } {
 	const v = valor.trim();
 	if (!v) return { escolha: '', outro: '' };
 	if (v === OUTRO_MODELO) return { escolha: OUTRO_MODELO, outro };

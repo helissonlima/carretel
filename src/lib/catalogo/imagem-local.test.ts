@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { arquivoDeImagemLocal, enderecoDeImagemValido, imagemLocalDoCatalogo } from './imagem-local';
+import {
+	arquivoDeImagemLocal,
+	enderecoDeImagemValido,
+	imagemLocalDoCatalogo
+} from './imagem-local';
 
 describe('imagem local do catálogo: o contrato /midia/catalogo/<arquivo>', () => {
 	it('aceita o caminho do contrato e devolve só o nome do arquivo', () => {
-		expect(imagemLocalDoCatalogo('/midia/catalogo/demo-pla-cinza.webp')).toBe('demo-pla-cinza.webp');
+		expect(imagemLocalDoCatalogo('/midia/catalogo/demo-pla-cinza.webp')).toBe(
+			'demo-pla-cinza.webp'
+		);
 		expect(imagemLocalDoCatalogo('/midia/catalogo/rolo_01.png')).toBe('rolo_01.png');
 		expect(imagemLocalDoCatalogo('/midia/catalogo/foto.v2.jpeg')).toBe('foto.v2.jpeg');
 		expect(imagemLocalDoCatalogo('/midia/catalogo/a.jpg')).toBe('a.jpg');

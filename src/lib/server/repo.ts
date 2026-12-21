@@ -218,7 +218,8 @@ export function registrarImpressao(db: Db, dados: DadosImpressao) {
 	});
 	// Contrato antigo preservado: quem registra já validou a existência na
 	// action, e um id inexistente aqui é erro de programação, não de usuário.
-	if (!custo) throw new Error(`impressora ${dados.impressoraId} ou rolo ${dados.roloId} não existe`);
+	if (!custo)
+		throw new Error(`impressora ${dados.impressoraId} ou rolo ${dados.roloId} não existe`);
 
 	return db.transaction(
 		(tx) => {
@@ -246,7 +247,10 @@ export function registrarImpressao(db: Db, dados: DadosImpressao) {
  */
 export function abrirSeLacrado(db: Db, roloId: number, quando: Date): void {
 	db.update(schema.rolo)
-		.set({ status: 'aberto', dataAbertura: sql`coalesce(${schema.rolo.dataAbertura}, ${quando.getTime()})` })
+		.set({
+			status: 'aberto',
+			dataAbertura: sql`coalesce(${schema.rolo.dataAbertura}, ${quando.getTime()})`
+		})
 		.where(and(eq(schema.rolo.id, roloId), eq(schema.rolo.status, 'fechado')))
 		.run();
 }
@@ -525,32 +529,32 @@ export function editarImpressao(
 	// Correção e recálculo são uma operação só: se o recálculo falhar, a
 	// correção também volta (ver `emTransacao`).
 	return emTransacao(db, () => {
-	db.update(schema.impressao)
-		.set({
-			nomeLivre: dados.nomeLivre,
-			impressoraId: dados.impressoraId,
-			roloId: dados.roloId,
-			inicioEm: new Date(dados.inicioEm),
-			// Espalhado condicionalmente: a chave só entra no `set` quando o
-			// chamador falou dela. Ver `EdicaoImpressao.fimEm`.
-			...(dados.fimEm === undefined
-				? {}
-				: { fimEm: dados.fimEm === null ? null : new Date(dados.fimEm) }),
-			duracaoS: dados.duracaoS,
-			gramas: dados.gramas,
-			status: dados.status,
-			motivoFalha: dados.motivoFalha ?? null,
-			camadaMm: dados.camadaMm ?? null,
-			paredes: dados.paredes ?? null,
-			infillPct: dados.infillPct ?? null,
-			finalidade: dados.finalidade,
-			observacoes: dados.observacoes ?? null
-		})
-		.where(eq(schema.impressao.id, id))
-		.run();
+		db.update(schema.impressao)
+			.set({
+				nomeLivre: dados.nomeLivre,
+				impressoraId: dados.impressoraId,
+				roloId: dados.roloId,
+				inicioEm: new Date(dados.inicioEm),
+				// Espalhado condicionalmente: a chave só entra no `set` quando o
+				// chamador falou dela. Ver `EdicaoImpressao.fimEm`.
+				...(dados.fimEm === undefined
+					? {}
+					: { fimEm: dados.fimEm === null ? null : new Date(dados.fimEm) }),
+				duracaoS: dados.duracaoS,
+				gramas: dados.gramas,
+				status: dados.status,
+				motivoFalha: dados.motivoFalha ?? null,
+				camadaMm: dados.camadaMm ?? null,
+				paredes: dados.paredes ?? null,
+				infillPct: dados.infillPct ?? null,
+				finalidade: dados.finalidade,
+				observacoes: dados.observacoes ?? null
+			})
+			.where(eq(schema.impressao.id, id))
+			.run();
 
-	if (!recalcular) return { ok: true, recalculadas: 0 };
-	return { ok: true, recalculadas: recalcularImpressao(db, id) ? 1 : 0 };
+		if (!recalcular) return { ok: true, recalculadas: 0 };
+		return { ok: true, recalculadas: recalcularImpressao(db, id) ? 1 : 0 };
 	});
 }
 
@@ -597,7 +601,11 @@ export interface EdicaoRolo extends FichaDoRolo {
 }
 
 export function editarRolo(db: Db, id: number, dados: EdicaoRolo, recalcular: boolean): Resultado {
-	const atual = db.select({ id: schema.rolo.id }).from(schema.rolo).where(eq(schema.rolo.id, id)).get();
+	const atual = db
+		.select({ id: schema.rolo.id })
+		.from(schema.rolo)
+		.where(eq(schema.rolo.id, id))
+		.get();
 	if (!atual) return { ok: false, erro: 'rolo não encontrado' };
 
 	// O código é o nome escrito no carretel: dois iguais significam dois
@@ -633,33 +641,33 @@ export function editarRolo(db: Db, id: number, dados: EdicaoRolo, recalcular: bo
 	}
 
 	return emTransacao(db, () => {
-	// `fonteCatalogo` NÃO entra: ela diz de onde vieram densidade e temperaturas,
-	// e corrigir um erro de digitação na cor não pode rebaixar para "manual" uma
-	// linha que veio do catálogo — nem promover o contrário.
-	db.update(schema.rolo)
-		.set({
-			codigo: dados.codigo,
-			marca: dados.marca,
-			material: dados.material,
-			cor: dados.cor,
-			corHex: dados.corHex,
-			densidade: dados.densidade,
-			tempBico: dados.tempBico,
-			tempMesa: dados.tempMesa,
-			codigoBambu: dados.codigoBambu,
-			apelido: dados.apelido,
-			precoPagoCents: dados.precoPagoCents,
-			pesoLiquidoInicialG: dados.pesoLiquidoInicialG,
-			pesoCarretelG: dados.pesoCarretelG,
-			fornecedor: dados.fornecedor,
-			notas: dados.notas,
-			status: dados.status
-		})
-		.where(eq(schema.rolo.id, id))
-		.run();
+		// `fonteCatalogo` NÃO entra: ela diz de onde vieram densidade e temperaturas,
+		// e corrigir um erro de digitação na cor não pode rebaixar para "manual" uma
+		// linha que veio do catálogo — nem promover o contrário.
+		db.update(schema.rolo)
+			.set({
+				codigo: dados.codigo,
+				marca: dados.marca,
+				material: dados.material,
+				cor: dados.cor,
+				corHex: dados.corHex,
+				densidade: dados.densidade,
+				tempBico: dados.tempBico,
+				tempMesa: dados.tempMesa,
+				codigoBambu: dados.codigoBambu,
+				apelido: dados.apelido,
+				precoPagoCents: dados.precoPagoCents,
+				pesoLiquidoInicialG: dados.pesoLiquidoInicialG,
+				pesoCarretelG: dados.pesoCarretelG,
+				fornecedor: dados.fornecedor,
+				notas: dados.notas,
+				status: dados.status
+			})
+			.where(eq(schema.rolo.id, id))
+			.run();
 
-	if (!recalcular) return { ok: true, recalculadas: 0 };
-	return { ok: true, recalculadas: recalcularImpressoesDoRolo(db, id) };
+		if (!recalcular) return { ok: true, recalculadas: 0 };
+		return { ok: true, recalculadas: recalcularImpressoesDoRolo(db, id) };
 	});
 }
 
@@ -764,8 +772,7 @@ export function pesagemFinalDoRolo(db: Db, roloId: number) {
  * são conselhos diferentes —, então eles não se fundem num `null`.
  */
 export type LeituraRendimento =
-	| { ok: true; rendimento: Rendimento }
-	| { ok: false; motivo: 'sem-pesagem' | 'usado-depois' };
+	{ ok: true; rendimento: Rendimento } | { ok: false; motivo: 'sem-pesagem' | 'usado-depois' };
 
 /**
  * A comparação que dá valor ao encerramento: sobra estimada × sobra real.
@@ -860,7 +867,11 @@ export function excluirImpressora(db: Db, id: number): Resultado {
  * impressão, que é histórico com custo próprio.
  */
 export function excluirRolo(db: Db, id: number): Resultado {
-	const atual = db.select({ id: schema.rolo.id }).from(schema.rolo).where(eq(schema.rolo.id, id)).get();
+	const atual = db
+		.select({ id: schema.rolo.id })
+		.from(schema.rolo)
+		.where(eq(schema.rolo.id, id))
+		.get();
 	if (!atual) return { ok: false, erro: 'rolo não encontrado' };
 
 	const dep = dependentesDoRolo(db, id);
@@ -926,11 +937,7 @@ export function excluirImpressao(db: Db, id: number): Resultado {
  * Devolve quantas linhas existiam de fato: id que não está no banco não é erro
  * (a lista pode ter envelhecido numa aba aberta), só não conta.
  */
-export function aplicarFinalidadeEmLote(
-	db: Db,
-	ids: number[],
-	finalidade: Finalidade
-): number {
+export function aplicarFinalidadeEmLote(db: Db, ids: number[], finalidade: Finalidade): number {
 	let alteradas = 0;
 	// Mesmo teto de variáveis por statement que a importação já respeita (999 no
 	// SQLite padrão): sem os blocos, um lote grande vira exceção de driver, e

@@ -24,9 +24,8 @@ process.env.UPLOADS_PATH = join(temporario, 'uploads');
 const { db, schema } = await import('$lib/server/db');
 migrate(db, { migrationsFolder: './drizzle' });
 
-const { criarNuvemFalsa, criarPerfilBruto, criarTarefaBruta } = await import(
-	'$lib/server/nuvem/fixtures'
-);
+const { criarNuvemFalsa, criarPerfilBruto, criarTarefaBruta } =
+	await import('$lib/server/nuvem/fixtures');
 const importar = (await import('./importar/+page.server')).actions;
 
 const TOKEN = 'token-de-mentira';
@@ -216,9 +215,9 @@ describe('?/gravar — de onde saem as gramas', () => {
 	it('a peça abortada entra com o peso digitado na linha', async () => {
 		instalarNuvem({ tarefas: [abortada()] });
 
-		const r = (await importar.gravar(
-			evento({ ...linha('4343'), 'gramas:4343': '2,4' })
-		)) as { resultado: { gravadas: number; comPesoDigitado: number } };
+		const r = (await importar.gravar(evento({ ...linha('4343'), 'gramas:4343': '2,4' }))) as {
+			resultado: { gravadas: number; comPesoDigitado: number };
+		};
 
 		expect(r.resultado.gravadas).toBe(1);
 		expect(r.resultado.comPesoDigitado).toBe(1);
@@ -230,9 +229,9 @@ describe('?/gravar — de onde saem as gramas', () => {
 	it('uma abortada sem peso não derruba as outras do lote', async () => {
 		instalarNuvem({ tarefas: [concluida(), abortada()] });
 
-		const r = (await importar.gravar(
-			evento({ ...linha('4242'), ...linha('4343') })
-		)) as { resultado: { gravadas: number; puladas: unknown[] } };
+		const r = (await importar.gravar(evento({ ...linha('4242'), ...linha('4343') }))) as {
+			resultado: { gravadas: number; puladas: unknown[] };
+		};
 
 		expect(r.resultado.gravadas).toBe(1);
 		expect(r.resultado.puladas).toHaveLength(1);

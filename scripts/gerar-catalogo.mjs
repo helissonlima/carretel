@@ -131,7 +131,9 @@ const CORES_PT = {
 function aliasDaCor(en, exibido) {
 	const termos = new Set();
 	if (en && en !== exibido) termos.add(en);
-	for (const palavra of String(en ?? '').toLowerCase().split(/[^a-z]+/)) {
+	for (const palavra of String(en ?? '')
+		.toLowerCase()
+		.split(/[^a-z]+/)) {
 		const pt = CORES_PT[palavra];
 		if (pt) termos.add(pt);
 	}
@@ -152,7 +154,9 @@ async function main() {
 	const dentro = arvore.tree.filter((n) => n.path.startsWith(PREFIXO) && n.path.endsWith('.json'));
 	for (const n of dentro) caminhos.set(n.path.split('/').pop(), n.path.slice(PREFIXO.length));
 
-	const bases = dentro.filter((n) => n.path.endsWith('@base.json')).map((n) => n.path.slice(PREFIXO.length));
+	const bases = dentro
+		.filter((n) => n.path.endsWith('@base.json'))
+		.map((n) => n.path.slice(PREFIXO.length));
 	console.log(`${bases.length} perfis @base`);
 
 	const modelos = [];

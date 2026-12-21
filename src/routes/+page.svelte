@@ -165,15 +165,17 @@
 						<li>
 							<Icone nome={f.icone} tamanho={20} />
 							<span>{f.nome}</span>
-							<span class="barra" aria-hidden="true"><span style:width="{f.parte * 100}%"></span></span>
+							<span class="barra" aria-hidden="true">
+								<span style:width="{f.parte * 100}%"></span>
+							</span>
 							<strong>{reais(f.total)}</strong>
 						</li>
 					{/each}
 				</ul>
 				{#if r.rateioAtivo}
 					<p class="nota">
-						Com rateio: os {reais(r.custoDesperdicadoCents)} de falhas estão distribuídos entre as
-						finalidades que deram certo. <a href="/config">Mudar em Configurações</a>
+						Com rateio: os {reais(r.custoDesperdicadoCents)} de falhas estão distribuídos entre as finalidades
+						que deram certo. <a href="/config">Mudar em Configurações</a>
 					</p>
 				{/if}
 			</div>
@@ -200,10 +202,10 @@
 										{dataCurta(i.inicioEm)}
 										{#if i.status !== 'sucesso'}
 											<span class="marca marca--{i.status === 'falha' ? 'falha' : 'atencao'}">
-												<Icone nome={ICONE_DO_STATUS[i.status] ?? 'alerta'} tamanho={14} />{i.status ===
-												'falha'
-													? 'Falhou'
-													: 'Cancelada'}
+												<Icone
+													nome={ICONE_DO_STATUS[i.status] ?? 'alerta'}
+													tamanho={14}
+												/>{i.status === 'falha' ? 'Falhou' : 'Cancelada'}
 											</span>
 										{/if}
 									</small>

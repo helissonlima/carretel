@@ -44,14 +44,23 @@ describe('schema', () => {
 		const db = bancoEmMemoria();
 		const rolo = { codigo: 'PLA-PRETO-01', marca: 'Bambu', material: 'PLA', cor: 'Preto' };
 		db.insert(schema.rolo).values(rolo).run();
-		expect(() => db.insert(schema.rolo).values({ ...rolo, precoPagoCents: 9900 }).run()).toThrow();
+		expect(() =>
+			db
+				.insert(schema.rolo)
+				.values({ ...rolo, precoPagoCents: 9900 })
+				.run()
+		).toThrow();
 	});
 
 	it('aceita dois rolos idênticos com códigos diferentes — é o ponto da fusão', () => {
 		const db = bancoEmMemoria();
 		const ficha = { marca: 'Bambu', material: 'PLA', cor: 'Preto' };
-		db.insert(schema.rolo).values({ ...ficha, codigo: 'PLA-PRETO-01', precoPagoCents: 12000 }).run();
-		db.insert(schema.rolo).values({ ...ficha, codigo: 'PLA-PRETO-02', precoPagoCents: 13500 }).run();
+		db.insert(schema.rolo)
+			.values({ ...ficha, codigo: 'PLA-PRETO-01', precoPagoCents: 12000 })
+			.run();
+		db.insert(schema.rolo)
+			.values({ ...ficha, codigo: 'PLA-PRETO-02', precoPagoCents: 13500 })
+			.run();
 
 		const rolos = db.select().from(schema.rolo).all();
 		expect(rolos).toHaveLength(2);

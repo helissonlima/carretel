@@ -67,7 +67,12 @@ function evento(campos: Record<string, string>) {
 	} as never;
 }
 
-type Retorno = { status?: number; data?: { erro?: string }; repetido?: boolean; [k: string]: unknown };
+type Retorno = {
+	status?: number;
+	data?: { erro?: string };
+	repetido?: boolean;
+	[k: string]: unknown;
+};
 
 const chamar = (action: (ev: never) => unknown, campos: Record<string, string>) =>
 	action(evento(campos)) as Promise<Retorno>;

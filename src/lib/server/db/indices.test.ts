@@ -26,6 +26,8 @@ describe('índices das chaves estrangeiras', () => {
 		const plano = sqlite
 			.prepare('EXPLAIN QUERY PLAN SELECT sum(gramas) FROM impressao WHERE rolo_id = ?')
 			.all(1) as { detail: string }[];
-		expect(plano.map((l) => l.detail).join(' ')).toMatch(/USING (COVERING )?INDEX impressao_rolo_id_idx/);
+		expect(plano.map((l) => l.detail).join(' ')).toMatch(
+			/USING (COVERING )?INDEX impressao_rolo_id_idx/
+		);
 	});
 });

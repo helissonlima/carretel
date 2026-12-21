@@ -349,10 +349,7 @@ describe('/rolos ?/editar · a ficha que veio do filamento', () => {
 	});
 
 	it('recusa hex inválido em vez de apagar a cor boa', async () => {
-		db.update(schema.rolo)
-			.set({ corHex: '#000000' })
-			.where(eq(schema.rolo.id, ids.roloId))
-			.run();
+		db.update(schema.rolo).set({ corHex: '#000000' }).where(eq(schema.rolo.id, ids.roloId)).run();
 
 		const r = await chamar(rolos.editar, { ...cheios(), corHex: '#zzz' });
 		expect(recusou(r)).toBe(true);

@@ -37,7 +37,6 @@ function sanitizar(valor: number): number {
 	return valor;
 }
 
-
 /** Menor número de horas pelo qual o custo de manutenção é rateado. */
 export const HORAS_MINIMAS_RATEIO_MANUTENCAO = 100;
 
@@ -62,10 +61,7 @@ export function calcularCusto(e: EntradaCusto): Custo {
 
 	const energiaCents = Math.round(horas * (impressoraPotenciaMediaW / 1000) * tarifaKwhCents);
 
-	const centavosPorHoraMaquina = dividir(
-		impressoraPrecoCompraCents,
-		impressoraVidaUtilHoras
-	);
+	const centavosPorHoraMaquina = dividir(impressoraPrecoCompraCents, impressoraVidaUtilHoras);
 	const depreciacaoCents = Math.round(horas * centavosPorHoraMaquina);
 
 	// O total de manutenção é rateado pelas horas que a máquina já rodou, mas

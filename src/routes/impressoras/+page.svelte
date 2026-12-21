@@ -153,7 +153,9 @@
 				edição.
 			</p>
 			<div class="crt-acoes">
-				<a class="acao" href="/impressoras?editar={excluindo.id}"><Icone nome="editar" tamanho={18} />Editar</a>
+				<a class="acao" href="/impressoras?editar={excluindo.id}">
+					<Icone nome="editar" tamanho={18} />Editar
+				</a>
 				<a class="acao acao--fantasma" href="/impressoras">Voltar</a>
 			</div>
 		{:else}
@@ -162,7 +164,9 @@
 				<form method="POST" action="?/excluir" use:enhance>
 					<input type="hidden" name="id" value={excluindo.id} />
 					<input type="hidden" name="confirmar" value="1" />
-					<button class="acao acao--perigo" type="submit"><Icone nome="excluir" tamanho={18} />Excluir impressora</button>
+					<button class="acao acao--perigo" type="submit">
+						<Icone nome="excluir" tamanho={18} />Excluir impressora
+					</button>
 				</form>
 				<a class="acao acao--fantasma" href="/impressoras">Manter</a>
 			</div>
@@ -291,7 +295,9 @@
 		<div class="maquina__corpo">
 			<header class="faixa">
 				<h2 id="maquina-{i.id}">{i.nome}</h2>
-				<span class="topo__dado">{i.modelo}{i.apelidoBambu ? `, ${i.apelidoBambu} na Bambu` : ''}</span>
+				<span class="topo__dado">
+					{i.modelo}{i.apelidoBambu ? `, ${i.apelidoBambu} na Bambu` : ''}
+				</span>
 				{#if !i.ativa}<span class="chip">Inativa</span>{/if}
 				<a class="acao acao--miuda maquina__editar" href="/impressoras?editar={i.id}">
 					<Icone nome="editar" tamanho={16} />Editar
@@ -301,10 +307,14 @@
 			<div class="maquina__uso">
 				<p class="maquina__horas">
 					<strong class="num">{comUnidade(i.horas, 'h')}</strong>
-					{#if i.vidaUtilHoras > 0}<span>de {comUnidade(i.vidaUtilHoras, 'h', 0)} de vida útil</span>{:else}<span>de uso</span>{/if}
+					{#if i.vidaUtilHoras > 0}<span>
+							de {comUnidade(i.vidaUtilHoras, 'h', 0)} de vida útil
+						</span>{:else}<span>de uso</span>{/if}
 				</p>
 				{#if i.vidaUtilHoras > 0}
-					<span class="barra" aria-hidden="true"><span style:width="{Math.min(100, (i.horas / i.vidaUtilHoras) * 100)}%"></span></span>
+					<span class="barra" aria-hidden="true">
+						<span style:width="{Math.min(100, (i.horas / i.vidaUtilHoras) * 100)}%"></span>
+					</span>
 				{/if}
 			</div>
 
@@ -312,7 +322,9 @@
 				<div>
 					<dt><Icone nome="relogio" tamanho={18} />Custo por hora</dt>
 					<dd>
-						{#if i.vidaUtilHoras > 0}{reais(Math.round(i.precoCompraCents / i.vidaUtilHoras))}{:else}Sem vida útil{/if}
+						{#if i.vidaUtilHoras > 0}{reais(
+								Math.round(i.precoCompraCents / i.vidaUtilHoras)
+							)}{:else}Sem vida útil{/if}
 					</dd>
 				</div>
 				<div>
@@ -329,10 +341,14 @@
 				<a class="maquina__rolos" href="/rolos">
 					{#if i.carregados.length}
 						<span class="maquina__rolos-figuras" aria-hidden="true">
-							{#each i.carregados as c (c.posicao)}<FiguraRolo cor={c.corHex} fracao={c.fracao} />{/each}
+							{#each i.carregados as c (c.posicao)}<FiguraRolo
+									cor={c.corHex}
+									fracao={c.fracao}
+								/>{/each}
 						</span>
 						<span>
-							{#each i.carregados as c, n (c.posicao)}{n > 0 ? ', ' : ''}<b>{c.material}</b> {c.cor}{/each}
+							{#each i.carregados as c, n (c.posicao)}{n > 0 ? ', ' : ''}<b>{c.material}</b>
+								{c.cor}{/each}
 							<small>{plural(i.carregados.length, 'rolo carregado', 'rolos carregados')}</small>
 						</span>
 					{:else}
@@ -346,7 +362,11 @@
 	</article>
 {/each}
 
-<details class="folha recolhivel" id="nova" open={!!erroDoCadastro || data.impressoras.length === 0}>
+<details
+	class="folha recolhivel"
+	id="nova"
+	open={!!erroDoCadastro || data.impressoras.length === 0}
+>
 	<summary><Icone nome="registrar" tamanho={18} />Cadastrar impressora</summary>
 	<form
 		class="crt-corpo"

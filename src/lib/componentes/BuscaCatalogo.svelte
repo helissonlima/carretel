@@ -17,9 +17,7 @@
 	 */
 
 	type EstadoCatalogo =
-		| { estado: 'ok' }
-		| { estado: 'ausente' }
-		| { estado: 'invalido'; erro: string };
+		{ estado: 'ok' } | { estado: 'ausente' } | { estado: 'invalido'; erro: string };
 
 	let {
 		q,

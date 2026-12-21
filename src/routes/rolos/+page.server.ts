@@ -18,11 +18,24 @@ import { fotoDoRolo } from '$lib/catalogo/foto-rolo';
 import { listarAtivos, ativarFilamento, desativarFilamento } from '$lib/server/filamentos-ativos';
 import { buscarNoCatalogo } from '$lib/catalogo/busca';
 import { lerCodigo } from '$lib/codigo';
-import { estadoDoCatalogo, itemPorId, itensDoCatalogo, itemDaBiblioteca, itensDaBiblioteca } from '$lib/server/catalogo-arquivo';
+import {
+	estadoDoCatalogo,
+	itemPorId,
+	itensDoCatalogo,
+	itemDaBiblioteca,
+	itensDaBiblioteca
+} from '$lib/server/catalogo-arquivo';
 import { db, schema } from '$lib/server/db';
 import { dadosDoItem } from '$lib/server/catalogo';
 import { estaEncerrado, lerMotivo } from '$lib/server/encerramento';
-import { CAMPO_ENVIO, devolverEnvio, novoEnvio, registrarEnvio, lembrarRoloDoEnvio, roloDoEnvio } from '$lib/server/envio';
+import {
+	CAMPO_ENVIO,
+	devolverEnvio,
+	novoEnvio,
+	registrarEnvio,
+	lembrarRoloDoEnvio,
+	roloDoEnvio
+} from '$lib/server/envio';
 import { alertasDoRolo, resolverPesagem, validarPesoAferido } from '$lib/server/estoque';
 import {
 	contarImpressoesDoRolo,
@@ -128,7 +141,15 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	return {
 		detalheId: idDaQuery(url.searchParams.get('detalhes')),
-		impressoras: db.select({ id: schema.impressora.id, nome: schema.impressora.nome, modelo: schema.impressora.modelo }).from(schema.impressora).where(eq(schema.impressora.ativa,true)).all(),
+		impressoras: db
+			.select({
+				id: schema.impressora.id,
+				nome: schema.impressora.nome,
+				modelo: schema.impressora.modelo
+			})
+			.from(schema.impressora)
+			.where(eq(schema.impressora.ativa, true))
+			.all(),
 		carregados: listarAtivos(db),
 		q,
 		// Token de envio desta renderização. Cada resposta carrega um novo, e o
@@ -227,7 +248,11 @@ function camposDaCompra(form: FormData) {
  * para `editar` é o LIXO: na criação ele cai no padrão, na edição ele é erro,
  * porque "abc" virando null é indistinguível de "apaguei de propósito".
  */
-function campoTemperatura(bruto: FormDataEntryValue | null, nome: string, modo: 'criar' | 'editar') {
+function campoTemperatura(
+	bruto: FormDataEntryValue | null,
+	nome: string,
+	modo: 'criar' | 'editar'
+) {
 	if (modo === 'editar') return campoNumericoOpcional(bruto, nome);
 
 	const texto = String(bruto ?? '').trim();
@@ -264,7 +289,8 @@ function camposDaFicha(form: FormData, modo: 'criar' | 'editar') {
 	// O hex é validado nos dois modos: a cor é o que pinta a bolinha do rolo na
 	// tela, e um "#zzz" digitado na edição apagaria a cor boa em silêncio.
 	const corHex = campoCorHex(form.get('corHex'), 'cor (hex)');
-	if (!corHex.ok) return { ok: false as const, erro: corHex.erro, campo: 'corHex' } satisfies Recusa;
+	if (!corHex.ok)
+		return { ok: false as const, erro: corHex.erro, campo: 'corHex' } satisfies Recusa;
 
 	const tempBico = campoTemperatura(form.get('tempBico'), 'temperatura do bico', modo);
 	if (!tempBico.ok) {
@@ -304,16 +330,27 @@ const anotaOCodigo = (codigo: string) =>
 const jaEnviado = (aviso: string) => ({ sucesso: true as const, repetido: true as const, aviso });
 
 export const actions: Actions = {
- ativar: async ({request}) => {
-  const form = await request.formData();
-  const resultado = ativarFilamento(db, {impressoraId:Number(form.get('impressoraId')),posicao:Number(form.get('posicao')),roloId:Number(form.get('roloId'))});
-  return resultado.ok ? {sucesso:true,aviso:'Filamento ativo. Sua próxima impressão considerará esta seleção.'} : fail(400,{erro:resultado.erro});
- },
- desativar: async ({request}) => {
-  const form = await request.formData();
-  const resultado = desativarFilamento(db,{impressoraId:Number(form.get('impressoraId')),posicao:Number(form.get('posicao'))});
-  return resultado.ok ? {sucesso:true,aviso:'Filamento retirado da impressora. Ele continua no estoque.'} : fail(400,{erro:resultado.erro});
- },
+	ativar: async ({ request }) => {
+		const form = await request.formData();
+		const resultado = ativarFilamento(db, {
+			impressoraId: Number(form.get('impressoraId')),
+			posicao: Number(form.get('posicao')),
+			roloId: Number(form.get('roloId'))
+		});
+		return resultado.ok
+			? { sucesso: true, aviso: 'Filamento ativo. Sua próxima impressão considerará esta seleção.' }
+			: fail(400, { erro: resultado.erro });
+	},
+	desativar: async ({ request }) => {
+		const form = await request.formData();
+		const resultado = desativarFilamento(db, {
+			impressoraId: Number(form.get('impressoraId')),
+			posicao: Number(form.get('posicao'))
+		});
+		return resultado.ok
+			? { sucesso: true, aviso: 'Filamento retirado da impressora. Ele continua no estoque.' }
+			: fail(400, { erro: resultado.erro });
+	},
 	/**
 	 * O caminho curto: ele acabou de comprar, busca no catálogo, escolhe e
 	 * digita só o preço.
@@ -373,11 +410,16 @@ export const actions: Actions = {
 		// Imediatamente antes de escrever, e sem `await` no meio: é a adjacência
 		// que faz dois POST simultâneos não criarem dois rolos.
 		if (registrarEnvio(form.get(CAMPO_ENVIO)) === 'repetido') {
-			return { ...jaEnviado('este cadastro já tinha sido enviado; nenhum filamento foi duplicado.'), roloId: roloDoEnvio(form.get(CAMPO_ENVIO)) };
+			return {
+				...jaEnviado('este cadastro já tinha sido enviado; nenhum filamento foi duplicado.'),
+				roloId: roloDoEnvio(form.get(CAMPO_ENVIO))
+			};
 		}
 
 		const r = criarRolo(db, {
-			...ficha.dados, ...campos.valores, catalogoItemId: item.id,
+			...ficha.dados,
+			...campos.valores,
+			catalogoItemId: item.id,
 			notas: item.densidadeEstimada
 				? `Densidade ${String(ficha.dados.densidade).replace('.', ',')} g/cm³ ${ficha.dados.densidade === item.densidade ? 'estimada para o material' : 'informada no cadastro'}.`
 				: null
@@ -426,7 +468,10 @@ export const actions: Actions = {
 		if (!campos.ok) return recusar(campos.erro, campos.campo);
 
 		if (registrarEnvio(form.get(CAMPO_ENVIO)) === 'repetido') {
-			return { ...jaEnviado('este cadastro já tinha sido enviado; nenhum filamento foi duplicado.'), roloId: roloDoEnvio(form.get(CAMPO_ENVIO)) };
+			return {
+				...jaEnviado('este cadastro já tinha sido enviado; nenhum filamento foi duplicado.'),
+				roloId: roloDoEnvio(form.get(CAMPO_ENVIO))
+			};
 		}
 
 		const r = criarRolo(db, {
@@ -669,41 +714,41 @@ export const actions: Actions = {
 		// Peso inicial, abertura e pesagem são um gesto só: ou os três gravam,
 		// ou nenhum.
 		emTransacao(db, () => {
-		if (pesoInicial !== rol.pesoLiquidoInicialG) {
-			db.update(schema.rolo)
-				.set({ pesoLiquidoInicialG: pesoInicial })
-				.where(eq(schema.rolo.id, roloId.valor))
-				.run();
-			mudancas.push(`peso inicial ajustado para ${pesoInicial} g`);
-		}
+			if (pesoInicial !== rol.pesoLiquidoInicialG) {
+				db.update(schema.rolo)
+					.set({ pesoLiquidoInicialG: pesoInicial })
+					.where(eq(schema.rolo.id, roloId.valor))
+					.run();
+				mudancas.push(`peso inicial ajustado para ${pesoInicial} g`);
+			}
 
-		// Pesar é ter o rolo na mão. `abrir` já existe como ação própria e
-		// continua existindo (dá para abrir sem pesar); o que não fazia sentido
-		// era o contrário — pesar e o rolo seguir lacrado no cadastro.
-		if (rol.status === 'fechado') {
-			db.update(schema.rolo)
-				.set({ status: 'aberto', dataAbertura: rol.dataAbertura ?? new Date() })
-				.where(eq(schema.rolo.id, roloId.valor))
-				.run();
-			mudancas.push('rolo aberto');
-		}
+			// Pesar é ter o rolo na mão. `abrir` já existe como ação própria e
+			// continua existindo (dá para abrir sem pesar); o que não fazia sentido
+			// era o contrário — pesar e o rolo seguir lacrado no cadastro.
+			if (rol.status === 'fechado') {
+				db.update(schema.rolo)
+					.set({ status: 'aberto', dataAbertura: rol.dataAbertura ?? new Date() })
+					.where(eq(schema.rolo.id, roloId.valor))
+					.run();
+				mudancas.push('rolo aberto');
+			}
 
-		db.insert(schema.afericao)
-			.values({
-				roloId: roloId.valor,
-				pesoLiquidoG: peso,
-				// A observação registra COMO o número foi obtido: uma pesagem
-				// convertida do bruto e uma digitada já líquida são a mesma âncora,
-				// mas não são o mesmo gesto, e a tabela de pesagens mostra isto.
-				observacao:
-					pesagem.origem === 'bruto'
-						? `pesagem manual · ${eco.pesoBrutoG.trim()} g brutos − ` +
-							// Vírgula, como o cadastro aceita: um carretel de 212,3 g não pode
-							// virar "212.3" na tabela de pesagens do próprio rolo.
-							`${String(rol.pesoCarretelG).replace('.', ',')} g de carretel`
-						: 'pesagem manual · líquido'
-			})
-			.run();
+			db.insert(schema.afericao)
+				.values({
+					roloId: roloId.valor,
+					pesoLiquidoG: peso,
+					// A observação registra COMO o número foi obtido: uma pesagem
+					// convertida do bruto e uma digitada já líquida são a mesma âncora,
+					// mas não são o mesmo gesto, e a tabela de pesagens mostra isto.
+					observacao:
+						pesagem.origem === 'bruto'
+							? `pesagem manual · ${eco.pesoBrutoG.trim()} g brutos − ` +
+								// Vírgula, como o cadastro aceita: um carretel de 212,3 g não pode
+								// virar "212.3" na tabela de pesagens do próprio rolo.
+								`${String(rol.pesoCarretelG).replace('.', ',')} g de carretel`
+							: 'pesagem manual · líquido'
+				})
+				.run();
 		});
 
 		return {

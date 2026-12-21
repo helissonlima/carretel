@@ -159,7 +159,8 @@
 	};
 	function emFrase(aviso: string) {
 		const partes = aviso.split(' · ');
-		const texto = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}` : partes[0];
+		const texto =
+			partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}` : partes[0];
 		return frase(texto);
 	}
 	const retorno = $derived(
@@ -235,12 +236,16 @@
 		{#if excluindo.dependentes.impressoes > 0}
 			<p>
 				{excluindo.dependentes.impressoes}
-				{excluindo.dependentes.impressoes === 1 ? 'impressão saiu' : 'impressões saíram'} deste rolo, e
-				o custo delas vem do preço dele. Se o rolo acabou, encerre em vez de excluir.
+				{excluindo.dependentes.impressoes === 1 ? 'impressão saiu' : 'impressões saíram'} deste rolo,
+				e o custo delas vem do preço dele. Se o rolo acabou, encerre em vez de excluir.
 			</p>
 			<div class="crt-acoes">
-				<a class="acao" href="/rolos?encerrar={excluindo.id}"><Icone nome="encerrar" tamanho={18} />Encerrar</a>
-				<a class="acao" href="/rolos?editar={excluindo.id}"><Icone nome="editar" tamanho={18} />Editar</a>
+				<a class="acao" href="/rolos?encerrar={excluindo.id}">
+					<Icone nome="encerrar" tamanho={18} />Encerrar
+				</a>
+				<a class="acao" href="/rolos?editar={excluindo.id}">
+					<Icone nome="editar" tamanho={18} />Editar
+				</a>
 				<a class="acao acao--fantasma" href="/rolos">Voltar</a>
 			</div>
 		{:else}
@@ -253,7 +258,9 @@
 				<form method="POST" action="?/excluir" use:enhance>
 					<input type="hidden" name="id" value={excluindo.id} />
 					<input type="hidden" name="confirmar" value="1" />
-					<button class="acao acao--perigo" type="submit"><Icone nome="excluir" tamanho={18} />Excluir filamento</button>
+					<button class="acao acao--perigo" type="submit">
+						<Icone nome="excluir" tamanho={18} />Excluir filamento
+					</button>
 				</form>
 				<a class="acao acao--fantasma" href="/rolos">Manter</a>
 			</div>
@@ -265,15 +272,17 @@
 	<section class="folha confirmar" aria-labelledby="titulo-pesagem">
 		<h2 id="titulo-pesagem">Apagar a pesagem de {comUnidade(pesagem.pesoLiquidoG, 'g', 0)}?</h2>
 		<p>
-			Feita em {dataHora(pesagem.dataEm)}. O saldo parte sempre da pesagem mais recente: sem esta, ele
-			passa a partir da anterior ou, se não houver outra, do peso inicial do cadastro, com todas as
-			impressões descontadas.
+			Feita em {dataHora(pesagem.dataEm)}. O saldo parte sempre da pesagem mais recente: sem esta,
+			ele passa a partir da anterior ou, se não houver outra, do peso inicial do cadastro, com todas
+			as impressões descontadas.
 		</p>
 		<div class="crt-acoes">
 			<form method="POST" action="?/apagarPesagem" use:enhance>
 				<input type="hidden" name="id" value={pesagem.id} />
 				<input type="hidden" name="confirmar" value="1" />
-				<button class="acao acao--perigo" type="submit"><Icone nome="excluir" tamanho={18} />Apagar a pesagem</button>
+				<button class="acao acao--perigo" type="submit">
+					<Icone nome="excluir" tamanho={18} />Apagar a pesagem
+				</button>
 			</form>
 			<a class="acao acao--fantasma" href="/rolos?editar={pesagem.roloId}">Manter</a>
 		</div>
@@ -293,7 +302,9 @@
 				<h2 id="titulo-encerrar"><b>Encerrar o filamento {encerrando.codigo}?</b></h2>
 				<p>{encerrando.marca} {encerrando.material} {encerrando.cor}</p>
 				<p class="rolo-detalhe__saldo">
-					<strong class="num">{gramasDeSaldo(encerrando.sobraEstimadaG)}</strong><span class="num">g</span>
+					<strong class="num">{gramasDeSaldo(encerrando.sobraEstimadaG)}</strong><span class="num">
+						g
+					</span>
 					<small>estimados de {pesoCurto(encerrando.pesoLiquidoInicialG)}</small>
 				</p>
 			</div>
@@ -334,17 +345,19 @@
 				/>
 			</div>
 			<p class="nota">
-				A sobra pesada vira a última pesagem do rolo e mostra quanto ele rendeu contra a estimativa. O
-				rolo sai do registro de impressão, da importação e dos avisos{encerrando.impressoes === 0
+				A sobra pesada vira a última pesagem do rolo e mostra quanto ele rendeu contra a estimativa.
+				O rolo sai do registro de impressão, da importação e dos avisos{encerrando.impressoes === 0
 					? ''
 					: encerrando.impressoes === 1
 						? '; a impressão dele continua no histórico'
-						: `; as ${encerrando.impressoes} impressões dele continuam no histórico`}. Dá para reabrir
-				depois.
+						: `; as ${encerrando.impressoes} impressões dele continuam no histórico`}. Dá para
+				reabrir depois.
 			</p>
 
 			<div class="crt-acoes">
-				<button class="acao acao--sinal" type="submit"><Icone nome="encerrar" tamanho={18} />Encerrar o filamento</button>
+				<button class="acao acao--sinal" type="submit">
+					<Icone nome="encerrar" tamanho={18} />Encerrar o filamento
+				</button>
 				<a class="acao acao--fantasma" href="/rolos">Cancelar</a>
 			</div>
 		</form>
@@ -359,7 +372,8 @@
 			impressão, na importação e nos avisos.
 			{#if reabrindo.pesagemFinal}
 				<!-- A pesagem final FICA: é medida real da balança, e reabrir corrige a intenção, não a medida. -->
-				A pesagem final de <strong>{comUnidade(reabrindo.pesagemFinal.pesoLiquidoG, 'g', 1)}</strong>
+				A pesagem final de
+				<strong>{comUnidade(reabrindo.pesagemFinal.pesoLiquidoG, 'g', 1)}</strong>
 				({dataHora(reabrindo.pesagemFinal.dataEm)}) continua sendo a base do saldo. Se o erro era a
 				pesagem, apague-a em
 				<a class="crt-link" href="/rolos?editar={reabrindo.id}">pesagens registradas</a>.
@@ -371,7 +385,9 @@
 			<form method="POST" action="?/reabrir" use:enhance>
 				<input type="hidden" name="id" value={reabrindo.id} />
 				<input type="hidden" name="confirmar" value="1" />
-				<button class="acao acao--sinal" type="submit"><Icone nome="reabrir" tamanho={18} />Reabrir o filamento</button>
+				<button class="acao acao--sinal" type="submit">
+					<Icone nome="reabrir" tamanho={18} />Reabrir o filamento
+				</button>
 			</form>
 			<a class="acao acao--fantasma" href="/rolos">Cancelar</a>
 		</div>
@@ -525,8 +541,8 @@
 			-->
 			{#if editando.codigoBambu}
 				<p class="nota">
-					Código Bambu <strong>{editando.codigoBambu}</strong> ({editando.fonteCatalogo}): é por ele que a
-					importação acha este filamento. Não é editável.
+					Código Bambu <strong>{editando.codigoBambu}</strong> ({editando.fonteCatalogo}): é por ele
+					que a importação acha este filamento. Não é editável.
 				</p>
 			{/if}
 
@@ -578,7 +594,10 @@
 									<td class="crt-num"><strong>{comUnidade(a.pesoLiquidoG, 'g', 0)}</strong></td>
 									<td>{a.observacao ? inicial(a.observacao.replaceAll(' · ', ', ')) : '—'}</td>
 									<td class="crt-num">
-										<a class="acao acao--miuda acao--perigo" href="/rolos?editar={editando.id}&excluirPesagem={a.id}">
+										<a
+											class="acao acao--miuda acao--perigo"
+											href="/rolos?editar={editando.id}&excluirPesagem={a.id}"
+										>
 											<Icone nome="excluir" tamanho={16} />Apagar
 										</a>
 									</td>
@@ -587,7 +606,10 @@
 						</tbody>
 					</table>
 				</div>
-				<p class="nota">O saldo parte da primeira da lista. Apagar uma pesagem errada devolve a base para a anterior.</p>
+				<p class="nota">
+					O saldo parte da primeira da lista. Apagar uma pesagem errada devolve a base para a
+					anterior.
+				</p>
 			</div>
 		{/if}
 	</section>
@@ -608,23 +630,56 @@
 	dataUltimaSecagem: Date | null;
 })}
 	<dl class="ficha">
-		<div><dt>Preço pago</dt><dd>{reais(r.precoPagoCents)}</dd></div>
+		<div>
+			<dt>Preço pago</dt>
+			<dd>{reais(r.precoPagoCents)}</dd>
+		</div>
 		{#if r.pesoLiquidoInicialG > 0}
 			<div>
 				<dt>Custo por kg</dt>
 				<dd>{reais(Math.round((r.precoPagoCents / r.pesoLiquidoInicialG) * 1000))}</dd>
 			</div>
 		{/if}
-		<div><dt>Carretel vazio</dt><dd>{comUnidade(r.pesoCarretelG, 'g', 0)}</dd></div>
-		<div><dt>Bico</dt><dd>{r.tempBico ? `${r.tempBico} °C` : 'não informado'}</dd></div>
-		<div><dt>Mesa</dt><dd>{r.tempMesa ? `${r.tempMesa} °C` : 'não informada'}</dd></div>
-		<div><dt>Densidade</dt><dd>{numero(r.densidade, 2)} g/cm³</dd></div>
-		{#if r.dataCompra}<div><dt>Comprado em</dt><dd>{dataCurta(r.dataCompra)}</dd></div>{/if}
-		{#if r.dataAbertura}<div><dt>Aberto em</dt><dd>{dataCurta(r.dataAbertura)}</dd></div>{/if}
-		{#if r.dataUltimaSecagem}<div><dt>Seco em</dt><dd>{dataCurta(r.dataUltimaSecagem)}</dd></div>{/if}
-		{#if r.fornecedor}<div><dt>Fornecedor</dt><dd>{r.fornecedor}</dd></div>{/if}
-		{#if r.apelido}<div><dt>Apelido</dt><dd>{r.apelido}</dd></div>{/if}
-		{#if r.codigoBambu}<div><dt>Código Bambu</dt><dd>{r.codigoBambu}</dd></div>{/if}
+		<div>
+			<dt>Carretel vazio</dt>
+			<dd>{comUnidade(r.pesoCarretelG, 'g', 0)}</dd>
+		</div>
+		<div>
+			<dt>Bico</dt>
+			<dd>{r.tempBico ? `${r.tempBico} °C` : 'não informado'}</dd>
+		</div>
+		<div>
+			<dt>Mesa</dt>
+			<dd>{r.tempMesa ? `${r.tempMesa} °C` : 'não informada'}</dd>
+		</div>
+		<div>
+			<dt>Densidade</dt>
+			<dd>{numero(r.densidade, 2)} g/cm³</dd>
+		</div>
+		{#if r.dataCompra}<div>
+				<dt>Comprado em</dt>
+				<dd>{dataCurta(r.dataCompra)}</dd>
+			</div>{/if}
+		{#if r.dataAbertura}<div>
+				<dt>Aberto em</dt>
+				<dd>{dataCurta(r.dataAbertura)}</dd>
+			</div>{/if}
+		{#if r.dataUltimaSecagem}<div>
+				<dt>Seco em</dt>
+				<dd>{dataCurta(r.dataUltimaSecagem)}</dd>
+			</div>{/if}
+		{#if r.fornecedor}<div>
+				<dt>Fornecedor</dt>
+				<dd>{r.fornecedor}</dd>
+			</div>{/if}
+		{#if r.apelido}<div>
+				<dt>Apelido</dt>
+				<dd>{r.apelido}</dd>
+			</div>{/if}
+		{#if r.codigoBambu}<div>
+				<dt>Código Bambu</dt>
+				<dd>{r.codigoBambu}</dd>
+			</div>{/if}
 	</dl>
 {/snippet}
 
@@ -652,7 +707,9 @@
 				{@const carregado = data.carregados.find((c) => c.roloId === r.id)}
 				<section class="folha rolo-detalhe" id="detalhe-rolo" aria-labelledby="nome-do-rolo-{r.id}">
 					<div class="rolo-detalhe__topo">
-						<a class="voltar" href="/rolos"><Icone nome="voltar" tamanho={16} />Todos os filamentos</a>
+						<a class="voltar" href="/rolos">
+							<Icone nome="voltar" tamanho={16} />Todos os filamentos
+						</a>
 					</div>
 
 					<div class="rolo-detalhe__cabeca">
@@ -669,7 +726,9 @@
 								</span>
 							</p>
 							<p class="rolo-detalhe__saldo">
-								<strong class="num">{gramasDeSaldo(r.estoque.restanteG)}</strong><span class="num">g</span>
+								<strong class="num">{gramasDeSaldo(r.estoque.restanteG)}</strong><span class="num">
+									g
+								</span>
 								{#if r.pesoLiquidoInicialG > 0}
 									<small>
 										de {pesoCurto(r.pesoLiquidoInicialG)}, {numero(r.estoque.percentual * 100, 0)}%
@@ -748,7 +807,9 @@
 									aria-describedby="pesar-{r.id}-dica"
 									oninput={(e) => converterDoLiquido(r, e.currentTarget.value)}
 								/>
-								<span class="crt-dica" id="pesar-{r.id}-dica">calculado a partir do rolo inteiro</span>
+								<span class="crt-dica" id="pesar-{r.id}-dica">
+									calculado a partir do rolo inteiro
+								</span>
 							</div>
 						</div>
 						<label class="crt-opcao">
@@ -771,7 +832,8 @@
 								<p>
 									Carregado em
 									<strong>
-										{data.impressoras.find((i) => i.id === carregado.impressoraId)?.nome ?? 'impressora'}
+										{data.impressoras.find((i) => i.id === carregado.impressoraId)?.nome ??
+											'impressora'}
 									</strong>, posição {carregado.posicao}.
 								</p>
 								<button class="acao acao--miuda" type="submit">
@@ -779,7 +841,9 @@
 								</button>
 							</form>
 						{:else if data.impressoras.length === 0}
-							<p class="nota"><a href="/impressoras">Cadastre uma impressora</a> para carregar este rolo.</p>
+							<p class="nota">
+								<a href="/impressoras">Cadastre uma impressora</a> para carregar este rolo.
+							</p>
 						{:else}
 							<form class="rolo-detalhe__carregar" method="POST" action="?/ativar" use:enhance>
 								<input type="hidden" name="roloId" value={r.id} />
@@ -787,7 +851,9 @@
 									<label class="campo">
 										Impressora
 										<select name="impressoraId">
-											{#each data.impressoras as i (i.id)}<option value={i.id}>{i.nome}</option>{/each}
+											{#each data.impressoras as i (i.id)}<option value={i.id}>
+													{i.nome}
+												</option>{/each}
 										</select>
 									</label>
 								{:else}
@@ -801,7 +867,9 @@
 										)}
 										<label title={ocupante ? 'Ocupada: carregar aqui troca o rolo' : undefined}>
 											<input type="radio" name="posicao" value={n} checked={n === 1} />
-											<span>{n}{#if ocupante}<i class="so-leitor"> (ocupada)</i>{/if}</span>
+											<span>
+												{n}{#if ocupante}<i class="so-leitor"> (ocupada)</i>{/if}
+											</span>
 										</label>
 									{/each}
 								</fieldset>
@@ -822,11 +890,17 @@
 						{#if !r.alertas.some((a) => a.tipo === 'umidade')}
 							<form method="POST" action="?/secar" use:enhance>
 								<input type="hidden" name="id" value={r.id} />
-								<button class="acao" type="submit"><Icone nome="secar" tamanho={18} />Registrar secagem</button>
+								<button class="acao" type="submit">
+									<Icone nome="secar" tamanho={18} />Registrar secagem
+								</button>
 							</form>
 						{/if}
-						<a class="acao" href="/rolos?editar={r.id}"><Icone nome="editar" tamanho={18} />Editar</a>
-						<a class="acao" href="/rolos?encerrar={r.id}"><Icone nome="encerrar" tamanho={18} />Encerrar</a>
+						<a class="acao" href="/rolos?editar={r.id}">
+							<Icone nome="editar" tamanho={18} />Editar
+						</a>
+						<a class="acao" href="/rolos?encerrar={r.id}">
+							<Icone nome="encerrar" tamanho={18} />Encerrar
+						</a>
 					</div>
 
 					{@render ficha(r)}
@@ -839,7 +913,9 @@
 			{#each data.encerrados.filter((r) => r.id === data.detalheId) as r (r.id)}
 				<section class="folha rolo-detalhe" id="detalhe-rolo" aria-labelledby="nome-do-rolo-{r.id}">
 					<div class="rolo-detalhe__topo">
-						<a class="voltar" href="/rolos"><Icone nome="voltar" tamanho={16} />Todos os filamentos</a>
+						<a class="voltar" href="/rolos">
+							<Icone nome="voltar" tamanho={16} />Todos os filamentos
+						</a>
 					</div>
 					<div class="rolo-detalhe__cabeca">
 						<FiguraRolo cor={r.corHex} fracao={fracaoNaRegua(r.estoque.restanteG, regua)} />
@@ -848,11 +924,17 @@
 							<p>{r.marca}</p>
 							<p class="rolo-detalhe__marcas">
 								<span class="etiqueta">{r.codigo}</span>
-								<span class="chip"><Icone nome="encerrar" tamanho={14} />{inicial(STATUS_ROLO[r.status] ?? r.status)}</span>
+								<span class="chip">
+									<Icone nome="encerrar" tamanho={14} />{inicial(STATUS_ROLO[r.status] ?? r.status)}
+								</span>
 							</p>
 							<p class="rolo-detalhe__saldo">
-								<strong class="num">{gramasDeSaldo(r.estoque.restanteG)}</strong><span class="num">g</span>
-								{#if r.pesoLiquidoInicialG > 0}<small>de sobra, de {pesoCurto(r.pesoLiquidoInicialG)}</small>{/if}
+								<strong class="num">{gramasDeSaldo(r.estoque.restanteG)}</strong><span class="num">
+									g
+								</span>
+								{#if r.pesoLiquidoInicialG > 0}<small>
+										de sobra, de {pesoCurto(r.pesoLiquidoInicialG)}
+									</small>{/if}
 							</p>
 						</div>
 					</div>
@@ -862,8 +944,14 @@
 						{#if r.rendimento.ok}
 							{@const rend = r.rendimento.rendimento}
 							<dl class="ficha">
-								<div><dt>Sobra estimada</dt><dd>{comUnidade(rend.estimadaG, 'g', 1)}</dd></div>
-								<div><dt>Sobra na balança</dt><dd>{comUnidade(rend.realG, 'g', 1)}</dd></div>
+								<div>
+									<dt>Sobra estimada</dt>
+									<dd>{comUnidade(rend.estimadaG, 'g', 1)}</dd>
+								</div>
+								<div>
+									<dt>Sobra na balança</dt>
+									<dd>{comUnidade(rend.realG, 'g', 1)}</dd>
+								</div>
 								<div>
 									<dt>Diferença</dt>
 									<dd>{rend.diferencaG > 0 ? '+' : ''}{comUnidade(rend.diferencaG, 'g', 1)}</dd>
@@ -873,8 +961,8 @@
 							{#if !rend.relevante}
 								<Estado estado="atencao" nome="rolo pequeno demais para tirar conclusão" />
 								<p class="nota">
-									Com {comUnidade(r.pesoLiquidoInicialG, 'g', 0)} de rolo, essa diferença cabe no erro da
-									balança e na purga do bico.
+									Com {comUnidade(r.pesoLiquidoInicialG, 'g', 0)} de rolo, essa diferença cabe no erro
+									da balança e na purga do bico.
 								</p>
 							{/if}
 						{:else if r.rendimento.motivo === 'sem-pesagem'}
@@ -892,8 +980,12 @@
 					</div>
 
 					<div class="rolo-detalhe__acoes">
-						<a class="acao" href="/rolos?reabrir={r.id}"><Icone nome="reabrir" tamanho={18} />Reabrir</a>
-						<a class="acao" href="/rolos?editar={r.id}"><Icone nome="editar" tamanho={18} />Editar</a>
+						<a class="acao" href="/rolos?reabrir={r.id}">
+							<Icone nome="reabrir" tamanho={18} />Reabrir
+						</a>
+						<a class="acao" href="/rolos?editar={r.id}">
+							<Icone nome="editar" tamanho={18} />Editar
+						</a>
 					</div>
 					{@render ficha(r)}
 					{#if r.notas}<p class="rolo-detalhe__notas">{r.notas}</p>{/if}
@@ -904,6 +996,13 @@
 		</aside>
 	{/if}
 	<div class="lista-detalhe__lista">
-		<EstoqueFilamentos rolos={emEstoque} historico={data.encerrados} impressoras={data.impressoras} carregados={data.carregados} detalheId={data.detalheId} {regua} />
+		<EstoqueFilamentos
+			rolos={emEstoque}
+			historico={data.encerrados}
+			impressoras={data.impressoras}
+			carregados={data.carregados}
+			detalheId={data.detalheId}
+			{regua}
+		/>
 	</div>
 </div>
