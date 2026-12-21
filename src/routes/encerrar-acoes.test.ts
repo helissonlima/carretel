@@ -662,3 +662,37 @@ describe('/rolos load · confirmação revelada pela URL, sem JavaScript', () =>
 		expect(dados.reabrindo).toBeNull();
 	});
 });
+
+// Regressão 2026-12-20: `abrir` gravava `dataAbertura = agora` sem olhar o
+// status. Uma aba antiga apagava a data real de abertura (referência do alerta
+// de umidade) e reabria rolo encerrado sem passar por `reabrir`.
+describe('/rolos ?/abrir · não sobrescreve a abertura', () => {
+	it('mantém a data de abertura de um rolo já aberto', async () => {
+		const original = new Date(Date.now() - 90 * 86_400_000);
+		db.update(schema.rolo)
+			.set({ status: 'aberto', dataAbertura: original })
+			.where(eq(schema.rolo.id, roloId))
+			.run();
+		const r = await chamar(rolos.abrir, { id: String(roloId) });
+		expect(r.sucesso).toBe(true);
+		expect(ler().dataAbertura?.getTime()).toBe(original.getTime());
+	});
+
+	it('recusa abrir rolo encerrado', async () => {
+		db.update(schema.rolo).set({ status: 'vazio' }).where(eq(schema.rolo.id, roloId)).run();
+		const r = await chamar(rolos.abrir, { id: String(roloId) });
+		expect(r.status).toBe(400);
+		expect(ler().status).toBe('vazio');
+	});
+
+	it('abre o rolo lacrado', async () => {
+		db.update(schema.rolo)
+			.set({ status: 'fechado', dataAbertura: null })
+			.where(eq(schema.rolo.id, roloId))
+			.run();
+		const r = await chamar(rolos.abrir, { id: String(roloId) });
+		expect(r.sucesso).toBe(true);
+		expect(ler().status).toBe('aberto');
+		expect(ler().dataAbertura).not.toBeNull();
+	});
+});

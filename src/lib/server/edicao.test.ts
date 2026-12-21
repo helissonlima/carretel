@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as schema from './db/schema';
 import {
@@ -395,6 +395,28 @@ describe('editarImpressora', () => {
 			.get()!;
 		expect(lida.nome).toBe('A1 mini');
 		expect(lida.precoCompraCents).toBe(500000);
+		expect(lerImpressao(imp.id).custoTotalCents).toBe(1260);
+	});
+
+	// Regressão 2026-12-20: correção e recálculo eram escritas soltas; uma
+	// falha no recálculo deixava a impressora com o cadastro novo e as
+	// impressões com o custo antigo.
+	it('desfaz a correção inteira quando o recálculo falha no meio', () => {
+		const imp = umaImpressao();
+		ctx.db.run(
+			sql.raw(
+				`CREATE TRIGGER falha_recalculo BEFORE UPDATE OF custo_total_cents ON impressao
+				 BEGIN SELECT RAISE(ABORT, 'falha simulada'); END`
+			)
+		);
+		expect(() => editarImpressora(ctx.db, ctx.impressoraId, dados, true)).toThrow(/falha simulada/);
+		const lida = ctx.db
+			.select()
+			.from(schema.impressora)
+			.where(eq(schema.impressora.id, ctx.impressoraId))
+			.get()!;
+		expect(lida.nome).toBe('A1');
+		expect(lida.precoCompraCents).toBe(250000);
 		expect(lerImpressao(imp.id).custoTotalCents).toBe(1260);
 	});
 

@@ -13,7 +13,7 @@
  * tinha na cabeça.
  */
 import { fail, redirect } from '@sveltejs/kit';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { fotoDoRolo } from '$lib/catalogo/foto-rolo';
 import { listarAtivos, ativarFilamento, desativarFilamento } from '$lib/server/filamentos-ativos';
 import { buscarNoCatalogo } from '$lib/catalogo/busca';
@@ -35,6 +35,7 @@ import {
 	excluirRolo,
 	pesagemFinalDoRolo,
 	reabrirRolo,
+	emTransacao,
 	rendimentoDoRolo
 } from '$lib/server/repo';
 import {
@@ -568,14 +569,20 @@ export const actions: Actions = {
 		const id = campoId(form.get('id'), 'rolo inválido');
 		if (!id.ok) return fail(400, { erro: id.erro });
 
-		// `update ... where id = 99999` não falha: afeta zero linhas e devolve
-		// 200. O usuário via "deu certo" sem nada ter acontecido.
-		const r = db
-			.update(schema.rolo)
-			.set({ status: 'aberto', dataAbertura: new Date() })
-			.where(eq(schema.rolo.id, id.valor))
-			.run();
-		if (r.changes === 0) return fail(400, { erro: 'rolo não encontrado' });
+		const rol = db.select().from(schema.rolo).where(eq(schema.rolo.id, id.valor)).get();
+		if (!rol) return fail(400, { erro: 'rolo não encontrado' });
+		// Encerrado volta pelo `reabrir`, que decide entre aberto e fechado.
+		if (estaEncerrado(rol.status)) {
+			return fail(400, { erro: 'rolo encerrado; use “reabrir” para devolvê-lo ao estoque' });
+		}
+		// Só o lacrado muda. Repetir o gesto (aba antiga, duplo clique) não pode
+		// sobrescrever a data real de abertura, que é a referência da umidade.
+		if (rol.status === 'fechado') {
+			db.update(schema.rolo)
+				.set({ status: 'aberto', dataAbertura: rol.dataAbertura ?? new Date() })
+				.where(and(eq(schema.rolo.id, id.valor), eq(schema.rolo.status, 'fechado')))
+				.run();
+		}
 		// `feito` diz à tela QUAL gesto deu certo, para o retorno falar dele e não um "salvo" genérico.
 		return { sucesso: true, feito: 'abertura' as const };
 	},
@@ -659,6 +666,9 @@ export const actions: Actions = {
 
 		const mudancas: string[] = [];
 
+		// Peso inicial, abertura e pesagem são um gesto só: ou os três gravam,
+		// ou nenhum.
+		emTransacao(db, () => {
 		if (pesoInicial !== rol.pesoLiquidoInicialG) {
 			db.update(schema.rolo)
 				.set({ pesoLiquidoInicialG: pesoInicial })
@@ -694,6 +704,7 @@ export const actions: Actions = {
 						: 'pesagem manual · líquido'
 			})
 			.run();
+		});
 
 		return {
 			sucesso: true,

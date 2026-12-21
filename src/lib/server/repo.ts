@@ -274,9 +274,22 @@ export function recalcularImpressao(db: Db, id: number): boolean {
 
 /** Recalcula em lote e devolve quantas impressões foram reescritas. */
 function recalcularVarias(db: Db, ids: number[]): number {
-	let feitas = 0;
-	for (const id of ids) if (recalcularImpressao(db, id)) feitas++;
-	return feitas;
+	return emTransacao(db, () => {
+		let feitas = 0;
+		for (const id of ids) if (recalcularImpressao(db, id)) feitas++;
+		return feitas;
+	});
+}
+
+/**
+ * Roda `fn` numa transação de escrita (BEGIN IMMEDIATE). Ou tudo grava, ou
+ * nada: sem isso, um erro no meio de uma correção com recálculo deixava o
+ * cadastro novo com parte dos custos antigos e parte novos. Chamada dentro de
+ * outra transação, o better-sqlite3 usa savepoint. Dentro de `fn` o `db`
+ * normal serve: a conexão é uma só e síncrona.
+ */
+export function emTransacao<T>(db: Db, fn: () => T): T {
+	return db.transaction(() => fn(), { behavior: 'immediate' });
 }
 
 function idsDaImpressora(db: Db, impressoraId: number): number[] {
@@ -509,6 +522,9 @@ export function editarImpressao(
 		.get();
 	if (!rol) return { ok: false, erro: 'rolo não encontrado' };
 
+	// Correção e recálculo são uma operação só: se o recálculo falhar, a
+	// correção também volta (ver `emTransacao`).
+	return emTransacao(db, () => {
 	db.update(schema.impressao)
 		.set({
 			nomeLivre: dados.nomeLivre,
@@ -535,6 +551,7 @@ export function editarImpressao(
 
 	if (!recalcular) return { ok: true, recalculadas: 0 };
 	return { ok: true, recalculadas: recalcularImpressao(db, id) ? 1 : 0 };
+	});
 }
 
 export interface EdicaoImpressora {
@@ -560,10 +577,12 @@ export function editarImpressora(
 		.get();
 	if (!atual) return { ok: false, erro: 'impressora não encontrada' };
 
-	db.update(schema.impressora).set(dados).where(eq(schema.impressora.id, id)).run();
+	return emTransacao(db, () => {
+		db.update(schema.impressora).set(dados).where(eq(schema.impressora.id, id)).run();
 
-	if (!recalcular) return { ok: true, recalculadas: 0 };
-	return { ok: true, recalculadas: recalcularImpressoesDaImpressora(db, id) };
+		if (!recalcular) return { ok: true, recalculadas: 0 };
+		return { ok: true, recalculadas: recalcularImpressoesDaImpressora(db, id) };
+	});
 }
 
 export interface EdicaoRolo extends FichaDoRolo {
@@ -613,6 +632,7 @@ export function editarRolo(db: Db, id: number, dados: EdicaoRolo, recalcular: bo
 		};
 	}
 
+	return emTransacao(db, () => {
 	// `fonteCatalogo` NÃO entra: ela diz de onde vieram densidade e temperaturas,
 	// e corrigir um erro de digitação na cor não pode rebaixar para "manual" uma
 	// linha que veio do catálogo — nem promover o contrário.
@@ -640,6 +660,7 @@ export function editarRolo(db: Db, id: number, dados: EdicaoRolo, recalcular: bo
 
 	if (!recalcular) return { ok: true, recalculadas: 0 };
 	return { ok: true, recalculadas: recalcularImpressoesDoRolo(db, id) };
+	});
 }
 
 // ── encerramento ───────────────────────────────────────────────────────────
