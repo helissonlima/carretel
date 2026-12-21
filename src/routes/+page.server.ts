@@ -1,10 +1,11 @@
+import { eq } from 'drizzle-orm';
 import { db, schema } from '$lib/server/db';
 import { estaEncerrado } from '$lib/server/encerramento';
 import { alertasDoRolo } from '$lib/server/estoque';
 import { listarAtivos } from '$lib/server/filamentos-ativos';
 import { resolverImagem } from '$lib/server/imagens';
 import { resumoDoPeriodo } from '$lib/server/painel';
-import { estoqueDoRolo, lerConfig } from '$lib/server/repo';
+import { estoqueDoRolo, horasAcumuladas, lerConfig } from '$lib/server/repo';
 import type { PageServerLoad } from './$types';
 
 const DIAS_PADRAO = 30;
@@ -33,6 +34,10 @@ export const load: PageServerLoad = async ({ url }) => {
 			duracaoS: schema.impressao.duracaoS,
 			status: schema.impressao.status,
 			custoTotalCents: schema.impressao.custoTotalCents,
+			custoFilamentoCents: schema.impressao.custoFilamentoCents,
+			custoEnergiaCents: schema.impressao.custoEnergiaCents,
+			custoDepreciacaoCents: schema.impressao.custoDepreciacaoCents,
+			custoManutencaoCents: schema.impressao.custoManutencaoCents,
 			finalidade: schema.impressao.finalidade,
 			imagemPath: schema.impressao.imagemPath
 		})
@@ -120,6 +125,53 @@ export const load: PageServerLoad = async ({ url }) => {
 		})
 		.sort((a, b) => a.restanteG - b.restanteG);
 
+	// De onde veio o custo do período: as quatro parcelas CONGELADAS de cada
+	// impressão da janela, somadas. O total de cada linha é a soma das parcelas
+	// já arredondadas (ver `calcularCusto`), então estas quatro fecham no total.
+	const naJanela = todas.filter(
+		(i) => i.inicioEm.getTime() >= inicioEm && i.inicioEm.getTime() <= fimEm
+	);
+	const parcelas = {
+		filamentoCents: naJanela.reduce((s, i) => s + i.custoFilamentoCents, 0),
+		energiaCents: naJanela.reduce((s, i) => s + i.custoEnergiaCents, 0),
+		maquinaCents: naJanela.reduce((s, i) => s + i.custoDepreciacaoCents, 0),
+		manutencaoCents: naJanela.reduce((s, i) => s + i.custoManutencaoCents, 0)
+	};
+
+	// As máquinas e o que está carregado em cada uma agora.
+	const impressoras = db
+		.select({
+			id: schema.impressora.id,
+			nome: schema.impressora.nome,
+			modelo: schema.impressora.modelo
+		})
+		.from(schema.impressora)
+		.where(eq(schema.impressora.ativa, true))
+		.all()
+		.map((imp) => ({
+			...imp,
+			horas: horasAcumuladas(db, imp.id),
+			carregados: carregados
+				.filter((c) => c.impressoraId === imp.id)
+				.flatMap((c) => {
+					const rolo = estoque.find((e) => e.id === c.roloId);
+					return rolo
+						? [
+								{
+									posicao: c.posicao,
+									material: rolo.material,
+									cor: rolo.cor,
+									corHex: rolo.corHex,
+									fracao:
+										rolo.pesoLiquidoInicialG > 0
+											? Math.min(1, rolo.restanteG / rolo.pesoLiquidoInicialG)
+											: 0
+								}
+							]
+						: [];
+				})
+		}));
+
 	// `config.rateioFalhas` era um interruptor morto: editável em /config,
 	// gravado, e lido por ninguém. É aqui que ele age.
 	const cfg = lerConfig(db);
@@ -128,6 +180,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		dias,
 		resumo: resumoDoPeriodo(impressoes, inicioEm, fimEm, { rateioFalhas: cfg.rateioFalhas }),
 		recentes,
-		estoque
+		estoque,
+		parcelas,
+		impressoras
 	};
 };

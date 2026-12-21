@@ -57,3 +57,13 @@ export function corEhClara(cor: string | null | undefined): boolean {
 	});
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
 }
+
+/** Saturação (0 a 1) de uma cor `#rrggbb`: preto, branco e cinza dão perto de 0. */
+export function saturacao(hex: string): number {
+	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+	if (max === min) return 0;
+	return (max - min) / (1 - Math.abs(2 * l - 1));
+}

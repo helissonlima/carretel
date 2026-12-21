@@ -45,3 +45,7 @@ fixtures/catalogo-preview.json
 
 # Ferramental de planejamento (não versionado)
 .superpowers/
+
+# Impeccable: capturas e cache de execução (os briefs em .impeccable/surfaces/ são versionados)
+.impeccable/review/
+.impeccable/hook.cache.json

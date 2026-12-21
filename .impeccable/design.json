@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: Carretel",
+  "extensions": {
+    "colorMeta": {
+      "vidro-escuro": {
+        "role": "primary",
+        "displayName": "Plástico do carretel",
+        "canonical": "rgb(23 24 26 / 0.86)",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "tinta": {
+        "role": "primary",
+        "displayName": "Grafite",
+        "canonical": "#17181a",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta secundária",
+        "canonical": "#3c414a",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "tinta-3": {
+        "role": "neutral",
+        "displayName": "Tinta terciária",
+        "canonical": "#555b65",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "fundo-base": {
+        "role": "neutral",
+        "displayName": "Névoa de fundo",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "vidro": {
+        "role": "neutral",
+        "displayName": "Vidro",
+        "canonical": "rgb(255 255 255 / 0.5)",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "vidro-forte": {
+        "role": "neutral",
+        "displayName": "Vidro forte",
+        "canonical": "rgb(255 255 255 / 0.8)",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "vidro-campo": {
+        "role": "neutral",
+        "displayName": "Vidro de campo",
+        "canonical": "rgb(255 255 255 / 0.78)",
+        "tonalRamp": [
+          "#1c1f24",
+          "#2f343b",
+          "#454a53",
+          "#60656e",
+          "#8a8f98",
+          "#b6bac1",
+          "#dcdfe4",
+          "#f1f3f6"
+        ]
+      },
+      "parcela-filamento": {
+        "role": "data",
+        "displayName": "Parcela filamento",
+        "canonical": "#12806f",
+        "tonalRamp": [
+          "#06302a",
+          "#0a4a41",
+          "#0e6558",
+          "#12806f",
+          "#3fa293",
+          "#7cc3b8",
+          "#b9e1db",
+          "#e6f4f1"
+        ]
+      },
+      "parcela-energia": {
+        "role": "data",
+        "displayName": "Parcela energia",
+        "canonical": "#d99a00",
+        "tonalRamp": [
+          "#3d2b00",
+          "#5f4300",
+          "#8a6200",
+          "#b88200",
+          "#d99a00",
+          "#ecc25c",
+          "#f6dfa3",
+          "#fcf3dc"
+        ]
+      },
+      "parcela-maquina": {
+        "role": "data",
+        "displayName": "Parcela máquina",
+        "canonical": "#3f4c96",
+        "tonalRamp": [
+          "#151a35",
+          "#222a56",
+          "#313b77",
+          "#3f4c96",
+          "#6773b4",
+          "#9aa3d0",
+          "#c9cee8",
+          "#eef0f8"
+        ]
+      },
+      "parcela-manutencao": {
+        "role": "data",
+        "displayName": "Parcela manutenção",
+        "canonical": "#a6528a",
+        "tonalRamp": [
+          "#371b2e",
+          "#552a47",
+          "#7d3d67",
+          "#a6528a",
+          "#c07aa8",
+          "#d6a5c5",
+          "#ead0e1",
+          "#f8eef4"
+        ]
+      },
+      "baixo": {
+        "role": "state",
+        "displayName": "Acabando",
+        "canonical": "#8a4a00",
+        "tonalRamp": [
+          "#2e1900",
+          "#4f2a00",
+          "#6e3b00",
+          "#8a4a00",
+          "#b8701c",
+          "#e7b566",
+          "#fbe6c1",
+          "#fdf4e4"
+        ]
+      },
+      "umido": {
+        "role": "state",
+        "displayName": "Úmido",
+        "canonical": "#0b5c85",
+        "tonalRamp": [
+          "#03202f",
+          "#063a54",
+          "#0b5c85",
+          "#2f7ea8",
+          "#5f9fc4",
+          "#8cc4e3",
+          "#d6ecf8",
+          "#eef7fc"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Ok",
+        "canonical": "#17693a",
+        "tonalRamp": [
+          "#072414",
+          "#0e3f22",
+          "#17693a",
+          "#2f8a55",
+          "#5fae80",
+          "#9ccdb0",
+          "#d8efe0",
+          "#eef8f2"
+        ]
+      },
+      "falha": {
+        "role": "state",
+        "displayName": "Falha",
+        "canonical": "#a3231c",
+        "tonalRamp": [
+          "#360b09",
+          "#5e1410",
+          "#a3231c",
+          "#c4493f",
+          "#db7c73",
+          "#ecb0aa",
+          "#fbdfdc",
+          "#fdf1ef"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "total": {
+        "displayName": "Total",
+        "purpose": "Custo do período no topo do início."
+      },
+      "titulo-pagina": {
+        "displayName": "Título de página",
+        "purpose": "h1 das telas."
+      },
+      "titulo-secao": {
+        "displayName": "Título de seção",
+        "purpose": "Títulos de seção do início."
+      },
+      "subtitulo": {
+        "displayName": "Subtítulo",
+        "purpose": "h2 comum."
+      },
+      "corpo": {
+        "displayName": "Corpo",
+        "purpose": "Leitura geral, algarismos tabulares."
+      },
+      "acao": {
+        "displayName": "Ação",
+        "purpose": "Texto de botões."
+      },
+      "rotulo": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulos de campo e legenda."
+      },
+      "doca": {
+        "displayName": "Doca",
+        "purpose": "Nomes da navegação."
+      }
+    },
+    "shadows": [
+      {
+        "name": "vidro",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(24 32 48 / 0.06), 0 14px 36px -14px rgb(24 32 48 / 0.28)",
+        "purpose": "Painéis, folhas e seções."
+      },
+      {
+        "name": "vidro-alto",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 6px rgb(24 32 48 / 0.08), 0 24px 56px -18px rgb(24 32 48 / 0.34)",
+        "purpose": "Doca, menu da doca e painel de resumo."
+      },
+      {
+        "name": "capsula",
+        "value": "inset 0 1px 0 #fff, 0 2px 8px -3px rgb(24 32 48 / 0.18)",
+        "purpose": "Ações em cápsula; 0 6px 16px -6px rgb(24 32 48 / 0.26) no hover."
+      },
+      {
+        "name": "plastico",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 20px -8px rgb(23 24 26 / 0.55)",
+        "purpose": "Ação principal."
+      },
+      {
+        "name": "trilho",
+        "value": "inset 0 1px 2px rgb(24 32 48 / 0.08)",
+        "purpose": "Trilho de controles segmentados."
+      },
+      {
+        "name": "segmento-atual",
+        "value": "inset 0 1px 0 #fff, 0 3px 10px -3px rgb(24 32 48 / 0.24)",
+        "purpose": "Opção atual de controle segmentado."
+      }
+    ],
+    "materials": [
+      {
+        "name": "vidro-desfoque",
+        "value": "blur(14px) saturate(160%)",
+        "purpose": "backdrop-filter de todo vidro."
+      },
+      {
+        "name": "campo-de-luz",
+        "value": "5 radial-gradients de --luz-1..5 (85%/60% misturado com branco) sobre #eef1f6, filter: blur(36px) saturate(150%), position fixed, inset -10vmax",
+        "purpose": "Fundo do sistema a partir das cores reais do estoque; névoa neutra #c3c8d0 #e2e4e8 #aeb5bf #d6d2c8 #cfd4db sem rolo colorido."
+      }
+    ],
+    "motion": [
+      {
+        "name": "toque",
+        "value": "130ms",
+        "purpose": "Hover, ativo e cor de controles."
+      },
+      {
+        "name": "parcelas",
+        "value": "flex-grow 320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Fatias da barra de parcelas ao trocar o período; desligado com prefers-reduced-motion."
+      },
+      {
+        "name": "pressao",
+        "value": "transform: scale(0.98)",
+        "purpose": "Ação pressionada; botão Registrar da doca 1.05 no hover e 0.97 ativo."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "760px"
+      },
+      {
+        "name": "resumo",
+        "value": "1120px"
+      },
+      {
+        "name": "inicio-largo",
+        "value": "1121px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ação em cápsula",
+      "kind": "button",
+      "refersTo": "acao",
+      "description": "Ação comum em cápsula de vidro forte.",
+      "html": "<button class=\"ds-acao\">Gerenciar</button>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-acao{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid rgb(255 255 255 / .85);border-radius:999px;background:var(--vidro-forte);color:var(--tinta);font:700 14px/1.2 Manrope,system-ui,sans-serif;box-shadow:inset 0 1px 0 #fff,0 2px 8px -3px rgb(24 32 48 / .18);cursor:pointer;transition:background-color 130ms,box-shadow 130ms,transform 130ms}.ds-acao:hover{background:#fff;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 6px 16px -6px rgb(24 32 48 / .26)}.ds-acao:active{transform:scale(.98);background:rgb(255 255 255 / .7)}.ds-acao:focus-visible{outline:2.5px solid var(--tinta);outline-offset:2px}"
+    },
+    {
+      "name": "Ação principal (plástico)",
+      "kind": "button",
+      "refersTo": "acao-sinal",
+      "description": "A ação principal da tela, em vidro escuro.",
+      "html": "<button class=\"ds-acao-sinal\">Registrar impressão</button>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-acao-sinal{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:var(--vidro-escuro);color:#fff;font:700 14px/1.2 Manrope,system-ui,sans-serif;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),0 8px 20px -8px rgb(23 24 26 / .55);cursor:pointer;transition:background-color 130ms,transform 130ms}.ds-acao-sinal:hover{background:#000}.ds-acao-sinal:active{transform:scale(.98)}.ds-acao-sinal:focus-visible{outline:2.5px solid var(--tinta);outline-offset:2px}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Campo de formulário em vidro quase opaco.",
+      "html": "<label class=\"ds-rotulo\">Peso na balança<input class=\"ds-campo\" type=\"text\" value=\"812 g\"></label>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-rotulo{display:grid;gap:6px;color:var(--tinta-2);font:700 13px/1.3 Manrope,system-ui,sans-serif}.ds-campo{display:block;width:100%;min-height:44px;padding:9px 13px;border:1px solid var(--linha-forte);border-radius:14px;background:var(--vidro-campo);color:var(--tinta);font:600 15px/22px Manrope,system-ui,sans-serif;transition:border-color 130ms,box-shadow 130ms}.ds-campo:hover{background:rgb(255 255 255 / .92);border-color:var(--tinta)}.ds-campo:focus-visible{outline:none;border-color:var(--tinta);box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--tinta)}"
+    },
+    {
+      "name": "Segmentos de período",
+      "kind": "chip",
+      "refersTo": "segmentos",
+      "description": "Escolha segmentada: trilho rebaixado, opção atual em cápsula branca.",
+      "html": "<nav class=\"ds-seg\"><a href=\"#\">7 dias</a><a href=\"#\" aria-current=\"page\">30 dias</a><a href=\"#\">Ano</a></nav>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--rebaixo-vidro);box-shadow:inset 0 1px 2px rgb(24 32 48 / .08)}.ds-seg a{padding:7px 14px;border-radius:999px;color:var(--tinta-2);font:700 13px/1.2 Manrope,system-ui,sans-serif;text-decoration:none}.ds-seg a:hover{background:rgb(255 255 255 / .5)}.ds-seg a[aria-current]{background:#fff;color:var(--tinta);box-shadow:inset 0 1px 0 #fff,0 3px 10px -3px rgb(24 32 48 / .24)}.ds-seg a:focus-visible{outline:2.5px solid var(--tinta);outline-offset:2px}"
+    },
+    {
+      "name": "Painel de vidro",
+      "kind": "card",
+      "refersTo": "painel-vidro",
+      "description": "A superfície única do sistema sobre o campo de luz.",
+      "html": "<div class=\"ds-fundo\"><section class=\"ds-vidro\"><h2 class=\"ds-titulo\">Estoque</h2><p>12 rolos na prateleira.</p></section></div>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-fundo{padding:28px;background:radial-gradient(60% 70% at 15% 20%,#9fd8c9,transparent 70%),radial-gradient(60% 70% at 85% 80%,#f2c4a0,transparent 70%),#eef1f6}.ds-vidro{padding:22px 24px 24px;border:1px solid var(--vidro-borda);border-radius:26px;background:var(--vidro);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:var(--vidro-sombra);font:500 15px/1.5 Manrope,system-ui,sans-serif}.ds-titulo{margin:0 0 12px;font:600 20px/1.2 Unbounded,Manrope,sans-serif;letter-spacing:-.02em}"
+    },
+    {
+      "name": "Barra de parcelas",
+      "kind": "custom",
+      "refersTo": "parcelas",
+      "description": "Assinatura: custo do período em quatro parcelas empilhadas.",
+      "html": "<div class=\"ds-parcelas\"><span style=\"flex-grow:52;background:#12806f\"></span><span style=\"flex-grow:14;background:#d99a00\"></span><span style=\"flex-grow:24;background:#3f4c96\"></span><span style=\"flex-grow:10;background:#a6528a\"></span></div>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-parcelas{display:flex;gap:3px;height:14px;overflow:hidden;border-radius:999px;background:var(--rebaixo-vidro);width:360px}.ds-parcelas span{flex-basis:0;min-width:6px;border-radius:999px;transition:flex-grow 320ms cubic-bezier(.16,1,.3,1)}"
+    },
+    {
+      "name": "Doca",
+      "kind": "nav",
+      "refersTo": "doca",
+      "description": "Navegação flutuante de vidro com o botão Registrar em plástico.",
+      "html": "<nav class=\"ds-doca\"><a class=\"ds-doca-reg\" href=\"#\"><span class=\"ds-doca-botao\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></span>Registrar</a><a class=\"ds-doca-item\" href=\"#\" aria-current=\"page\">Início</a><a class=\"ds-doca-item\" href=\"#\">Filamentos</a></nav>",
+      "css": ":host{--tinta:#17181a;--tinta-2:#3c414a;--tinta-3:#555b65;--vidro:rgb(255 255 255 / .5);--vidro-forte:rgb(255 255 255 / .8);--vidro-campo:rgb(255 255 255 / .78);--vidro-borda:rgb(255 255 255 / .7);--vidro-escuro:rgb(23 24 26 / .86);--rebaixo-vidro:rgb(23 27 36 / .06);--linha-forte:rgb(23 27 36 / .28);--vidro-sombra:inset 0 1px 0 rgb(255 255 255 / .85),0 1px 2px rgb(24 32 48 / .06),0 14px 36px -14px rgb(24 32 48 / .28);font-family:Manrope,system-ui,sans-serif;color:var(--tinta);} .ds-doca{display:flex;flex-direction:column;gap:4px;width:92px;padding:16px 7px 10px;border:1px solid var(--vidro-borda);border-radius:30px;background:rgb(255 255 255 / .55);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .9),0 2px 6px rgb(24 32 48 / .08),0 24px 56px -18px rgb(24 32 48 / .34);color:var(--tinta-2);font:600 11px/1.2 Manrope,system-ui,sans-serif;text-align:center}.ds-doca a{color:inherit;text-decoration:none}.ds-doca-reg{display:grid;justify-items:center;gap:7px;padding:4px 0 10px;color:var(--tinta);font-weight:700}.ds-doca-botao{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:var(--vidro-escuro);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 8px 18px -6px rgb(23 24 26 / .45);transition:transform 130ms}.ds-doca-reg:hover .ds-doca-botao{transform:scale(1.05)}.ds-doca-item{padding:9px 2px 8px;border-radius:16px;transition:background-color 130ms}.ds-doca-item:hover{background:rgb(255 255 255 / .55);color:var(--tinta)}.ds-doca-item[aria-current]{background:rgb(255 255 255 / .92);color:var(--tinta);font-weight:700;box-shadow:inset 0 1px 0 #fff,0 4px 12px -4px rgb(24 32 48 / .22)}.ds-doca a:focus-visible{outline:2.5px solid var(--tinta);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A vitrine da prateleira",
+    "overview": "O Carretel é vidro fosco sobre a luz do próprio estoque. Atrás de todas as telas há um campo de luz feito das cores reais dos rolos que estão na prateleira (até cinco `corHex` cadastrados, com saturação mínima de 0,25), em manchas grandes, desfocadas (36px) e fixas. Os painéis de vidro branco deixam essa cor passar; é assim que o filamento chega a cada tela sem que a interface precise de uma cor de marca. Sem rolo colorido, o campo vira uma névoa quase neutra de grafite e natural, nunca uma paleta inventada.\n\nA interface é grafite sobre vidro. A única peça escura é a ação principal, o plástico do carretel em vidro escuro. Cor saturada só aparece em três lugares: a luz do estoque atrás do vidro, as quatro parcelas do custo nos dados, e os estados (acabando, úmido, ok, falha), sempre com ícone e palavra. O sistema recusa o painel cinza de SaaS com acento azul e recusa a casca anterior de plástico preto.\n\nAs ilustrações dos rolos (renders em oito níveis de enrolamento, na cor cadastrada) e as fotos oficiais das impressoras ficam soltas dentro do vidro, como objeto, sem moldura de cartão.",
+    "keyCharacteristics": [
+      "Campo de luz das cores reais do estoque atrás de todo o sistema.",
+      "Painéis de vidro fosco com borda especular clara no topo e sombra suave deslocada para baixo.",
+      "Controles em cápsula; ação principal em vidro escuro.",
+      "Números em Unbounded, leitura em Manrope, algarismos tabulares em tudo.",
+      "Fallback opaco completo para quem pede menos transparência."
+    ],
+    "rules": [
+      {
+        "name": "The Luz do Estoque Rule",
+        "body": "A cor atrás do vidro é a cor real dos rolos em estoque; preto, branco e cinza ficam de fora, e sem cor real o fundo é névoa neutra. Nunca uma paleta decorativa inventada.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cor É Dado Rule",
+        "body": "Matiz saturada na interface significa filamento, parcela de custo ou estado. Não existe cor de marca, e as cores de parcela não aparecem fora da visualização de custo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Estado Com Palavra Rule",
+        "body": "Acabando, úmido, ok e falha sempre vêm com ícone e palavra; a cor sozinha nunca carrega o estado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Uma Camada Rule",
+        "body": "Só há um nível de vidro por região. Painel dentro de painel perde borda, fundo, desfoque e sombra.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Menos Transparência Rule",
+        "body": "Com `prefers-reduced-transparency: reduce`, vidro, painéis, doca e menu ficam brancos opacos sem desfoque, e o campo de luz cai para 0.35 de opacidade. Sem suporte a `backdrop-filter`, o vidro sobe para 0.88.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** alimentar o campo de luz só com `corHex` reais de rolos em estoque, e cair para a névoa neutra quando não houver nenhum.",
+      "**Do** usar vidro escuro (rgb(23 24 26 / 0.86)) só na ação principal da tela e no botão \"Registrar\" da doca.",
+      "**Do** manter campos de formulário em vidro quase opaco (0.78) para a leitura não depender do fundo.",
+      "**Do** escrever todo número grande em Unbounded 600 com tracking negativo, e o resto em Manrope com algarismos tabulares.",
+      "**Do** dar a cada estado ícone, palavra e o par de cores dele.",
+      "**Do** manter o fallback opaco de `prefers-reduced-transparency` para qualquer superfície nova de vidro."
+    ],
+    "donts": [
+      "**Don't** pôr vidro dentro de vidro; o painel interno perde a superfície.",
+      "**Don't** criar cor de marca ou acento azul; a matiz vem do estoque, das parcelas e dos estados.",
+      "**Don't** usar as quatro cores de parcela fora da visualização de custo.",
+      "**Don't** voltar à casca de plástico preto ou ao painel cinza de SaaS.",
+      "**Don't** pôr moldura de cartão em rolo ou impressora; o objeto fica solto dentro do vidro.",
+      "**Don't** usar rótulo em caixa alta inteira; só a primeira letra é maiúscula."
+    ]
+  }
+}

@@ -7,3 +7,4 @@ static
 scripts/*.json
 catalogo-*.json
 uploads
+.impeccable

@@ -8,7 +8,21 @@
 	import Marca from '$lib/componentes/Marca.svelte';
 	import type { NomeIcone } from '$lib/icones';
 
-	let { children } = $props();
+	let { children, data } = $props();
+
+	/**
+	 * O campo de luz atrás do vidro: só as cores REAIS dos rolos em estoque.
+	 * Com menos de cinco, elas se repetem pelas manchas; sem nenhum rolo
+	 * colorido, o campo é uma névoa quase neutra (grafite e natural), e nunca
+	 * uma paleta inventada.
+	 */
+	const NEUTRO = ['#c3c8d0', '#e2e4e8', '#aeb5bf', '#d6d2c8', '#cfd4db'];
+	const coresDoFundo = $derived.by(() => {
+		const reais: string[] = data.coresDoEstoque ?? [];
+		if (reais.length === 0) return NEUTRO;
+		return Array.from({ length: 5 }, (_, n) => reais[n % reais.length]);
+	});
+	const estiloDoFundo = $derived(coresDoFundo.map((c, n) => `--luz-${n + 1}: ${c}`).join('; '));
 
 	// "Filamentos" apontando para /rolos não é descuido. A entidade é o ROLO —
 	// é o que tem preço, peso e código escrito no carretel —, mas a palavra que
@@ -203,6 +217,7 @@
 	"Mais". Cada variante só existe no tamanho dela (`so-largo`, `so-estreito`),
 	então a ordem do Tab é sempre a ordem do que se vê.
 -->
+<div class="campo-de-luz" aria-hidden="true" style={estiloDoFundo}></div>
 <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 <div class="app">
 	<header class="doca">
