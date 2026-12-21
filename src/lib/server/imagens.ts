@@ -22,7 +22,7 @@
  * usa este módulo não pode responder 500 por causa do que está no banco.
  */
 
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat, unlink } from 'node:fs/promises';
 import { isAbsolute, resolve, sep } from 'node:path';
 import { DIR_UPLOADS } from './nuvem/imagem';
 
@@ -215,5 +215,28 @@ export async function montarRespostaImagem(
 	} catch {
 		// Rede de segurança: qualquer coisa inesperada vira 404, nunca 500.
 		return recusa('ausente');
+	}
+}
+
+/**
+ * Apaga do disco a imagem de uma impressão que deixou de existir.
+ *
+ * Passa pela MESMA defesa de `resolverImagem` (nada fora do diretório de
+ * uploads, nada que não seja arquivo comum de imagem): um caminho gravado
+ * torto no banco não pode virar `unlink` em outro lugar. Quem chama garante
+ * que nenhuma outra linha aponta para o arquivo. Falha de disco não derruba a
+ * exclusão: no pior caso sobra um arquivo, como antes.
+ */
+export async function apagarImagem(
+	relativo: string | null | undefined,
+	opcoes: { dir?: string } = {}
+): Promise<boolean> {
+	const r = await resolverImagem(relativo, opcoes);
+	if (!r.ok) return false;
+	try {
+		await unlink(r.absoluto);
+		return true;
+	} catch {
+		return false;
 	}
 }

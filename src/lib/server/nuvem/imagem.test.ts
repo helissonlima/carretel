@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { baixarCapa, baixarCapas } from './imagem';
+import { baixarCapa, baixarCapas, lerAteLimite } from './imagem';
 
 let dir: string;
 beforeEach(async () => {
@@ -167,5 +167,30 @@ describe('baixarCapas', () => {
 			timeoutMs: 40
 		});
 		expect(r).toBeNull();
+	});
+});
+
+// Regressão 2026-12-20: sem `content-length`, a resposta inteira ia para a
+// memória antes de o teto ser conferido.
+describe('lerAteLimite', () => {
+	function fluxoInfinito(lidos: { n: number }) {
+		return new ReadableStream<Uint8Array>({
+			pull(controle) {
+				lidos.n++;
+				controle.enqueue(new Uint8Array(1024));
+			}
+		});
+	}
+
+	it('para de ler assim que passa do teto, mesmo sem content-length', async () => {
+		const lidos = { n: 0 };
+		const r = await lerAteLimite(new Response(fluxoInfinito(lidos)), 4096);
+		expect(r).toBeNull();
+		expect(lidos.n).toBeLessThanOrEqual(6);
+	});
+
+	it('devolve o corpo inteiro quando cabe', async () => {
+		const r = await lerAteLimite(new Response(new Uint8Array([1, 2, 3])), 10);
+		expect(Array.from(r!)).toEqual([1, 2, 3]);
 	});
 });

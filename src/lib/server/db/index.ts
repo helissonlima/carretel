@@ -1,16 +1,9 @@
 import Database from 'better-sqlite3';
+import { existsSync } from 'node:fs';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from './schema';
 
-// Estas cinco linhas de conexão estão duplicadas de propósito em
-// scripts/semear-prancha.mjs (bloco `--aplicar`): esse script não pode
-// importar este módulo porque `./schema` sem extensão só resolve pela
-// cadeia do Vite, não em Node puro. Lá o fallback `?? 'dev.sqlite'` NÃO
-// existe — a cópia exige DATABASE_PATH e sai com erro sem ele, porque o
-// script abre a conexão só para rodar seis DELETE em seguida. Aqui, sem
-// DATABASE_PATH, abrir dev.sqlite é o comportamento normal de dev; lá seria
-// apagar o banco de desenvolvimento de verdade. Mudou uma dessas cópias?
-// Confira a outra.
 const dbFile = process.env.DATABASE_PATH ?? 'dev.sqlite';
 const sqlite = new Database(dbFile);
 sqlite.pragma('journal_mode = WAL');
@@ -19,3 +12,18 @@ sqlite.pragma('busy_timeout = 5000');
 
 export const db = drizzle(sqlite, { schema });
 export { schema };
+
+// As migrações rodam na subida. Antes dependiam de `npm run db:migrate`, que
+// usa o drizzle-kit (dependência de desenvolvimento): uma instalação de
+// produção (`npm ci --omit=dev`) não conseguia migrar, e esquecer o comando
+// deixava o código novo falando com um banco velho. O migrador do drizzle-orm
+// é de runtime e só aplica o que falta. `MIGRATIONS_PATH` muda a pasta; sem a
+// pasta (build copiado sem `drizzle/`), segue sem migrar e avisa.
+const pastaMigracoes = process.env.MIGRATIONS_PATH ?? 'drizzle';
+if (existsSync(pastaMigracoes)) {
+	migrate(db, { migrationsFolder: pastaMigracoes });
+} else {
+	console.warn(
+		`[carretel] pasta de migrações "${pastaMigracoes}" não encontrada; banco não migrado`
+	);
+}

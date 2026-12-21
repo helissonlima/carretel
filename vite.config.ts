@@ -5,18 +5,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			// Serviço single-user, sem autenticação, em rede privada (LAN +
-			// Tailscale). O dono do projeto acessa pelo IP da LAN, pelo hostname
-			// do tailnet e pelo nome curto da máquina — e o `ORIGIN` fixo do
-			// adapter-node só casa com UM desses, então pelos outros TODO POST de
-			// formulário voltava 403 ("Cross-site POST form submissions are
-			// forbidden"): dava pra navegar e não dava pra salvar nada.
-			//
-			// `trustedOrigins: ['*']` desliga a checagem de origem. É aceitável
-			// aqui porque não há sessão, cookie nem credencial para um site
-			// terceiro sequestrar — quem já está na rede privada tem acesso total
-			// ao serviço de qualquer jeito, sem precisar de CSRF. Se um dia isso
-			// ganhar login ou sair da rede privada, esta linha volta.
+			// O dono acessa pelo IP da LAN, pelo nome do tailnet e pelo nome curto
+			// da máquina, e a checagem nativa do Kit só aceita UM `ORIGIN` fixo: por
+			// qualquer outro nome, todo POST voltava 403. Ela fica desligada aqui e é
+			// SUBSTITUÍDA pela de `src/hooks.server.ts` (`$lib/server/origem`), que
+			// aceita qualquer nome desde que a página que enviou seja do mesmo
+			// endereço que recebeu. Não remova uma sem a outra.
 			csrf: { trustedOrigins: ['*'] },
 
 			compilerOptions: {
@@ -25,14 +19,13 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// O Carretel roda em container Node no ZimaCube — adapter fixo, sem auto-detecção.
+			// Adapter fixo (Node), sem auto-detecção.
 			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 			adapter: adapter()
 		})
 	],
 	test: {
-		// `scripts/**` entrou aqui pelo seed da prancha (`scripts/semear-prancha.test.ts`):
-		// sem o padrão, o vitest não descobre teste nenhum fora de `src/`.
+		// `scripts/**` deixa o vitest achar testes dos geradores de catálogo, se houver.
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts']
 	}
 });

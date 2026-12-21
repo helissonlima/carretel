@@ -52,6 +52,31 @@ function extensaoDe(url: string, contentType: string | null): string {
 	return EXTENSAO_POR_TIPO[tipo] ?? 'png';
 }
 
+/** O corpo da resposta, ou `null` assim que passar de `maxBytes` (e para de ler). */
+export async function lerAteLimite(resposta: Response, maxBytes: number): Promise<Uint8Array | null> {
+	if (!resposta.body) return new Uint8Array(await resposta.arrayBuffer());
+	const leitor = resposta.body.getReader();
+	const partes: Uint8Array[] = [];
+	let total = 0;
+	for (;;) {
+		const { done, value } = await leitor.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > maxBytes) {
+			await leitor.cancel().catch(() => {});
+			return null;
+		}
+		partes.push(value);
+	}
+	const bytes = new Uint8Array(total);
+	let pos = 0;
+	for (const p of partes) {
+		bytes.set(p, pos);
+		pos += p.byteLength;
+	}
+	return bytes;
+}
+
 export async function baixarCapa(
 	url: string | null,
 	taskId: string,
@@ -80,8 +105,10 @@ export async function baixarCapa(
 		const declarado = Number(resposta.headers.get('content-length') ?? NaN);
 		if (Number.isFinite(declarado) && declarado > maxBytes) return null;
 
-		const bytes = new Uint8Array(await resposta.arrayBuffer());
-		if (bytes.byteLength > maxBytes) return null;
+		// Lido aos pedaços, contando: sem `content-length`, `arrayBuffer()`
+		// guardava a resposta inteira na memória antes de olhar o tamanho.
+		const bytes = await lerAteLimite(resposta, maxBytes);
+		if (!bytes) return null;
 
 		const relativo = join('nuvem', `${nome}.${extensaoDe(url, resposta.headers.get('content-type'))}`);
 		const absoluto = join(dir, relativo);

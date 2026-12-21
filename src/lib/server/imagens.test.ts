@@ -2,7 +2,8 @@ import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { montarRespostaImagem, resolverImagem } from './imagens';
+import { existsSync } from 'node:fs';
+import { apagarImagem, montarRespostaImagem, resolverImagem } from './imagens';
 
 let dir: string;
 let fora: string;
@@ -306,5 +307,26 @@ describe('montarRespostaImagem', () => {
 		const r = await montarRespostaImagem('nuvem/912345678.png', { dir: ' ' });
 
 		expect(r.status).toBe(404);
+	});
+});
+
+// Regressão 2026-12-20: excluir a impressão deixava a capa órfã em uploads/nuvem/.
+describe('apagarImagem', () => {
+	it('apaga a capa dentro do diretório de uploads', async () => {
+		expect(await apagarImagem('nuvem/912345678.png', { dir })).toBe(true);
+		expect(existsSync(join(dir, 'nuvem', '912345678.png'))).toBe(false);
+	});
+
+	it('não apaga nada fora do diretório de uploads', async () => {
+		const alvo = join(fora, 'segredo.png');
+		await writeFile(alvo, new Uint8Array([1]));
+		expect(await apagarImagem(`../${basename(fora)}/segredo.png`, { dir })).toBe(false);
+		expect(await apagarImagem(alvo, { dir })).toBe(false);
+		expect(existsSync(alvo)).toBe(true);
+	});
+
+	it('caminho vazio ou arquivo que já sumiu não é erro', async () => {
+		expect(await apagarImagem(null, { dir })).toBe(false);
+		expect(await apagarImagem('nuvem/nao-existe.png', { dir })).toBe(false);
 	});
 });

@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { desc, eq } from 'drizzle-orm';
 import { db, schema } from '$lib/server/db';
 import { lerDoProjeto } from '$lib/projeto';
-import { resolverImagem } from '$lib/server/imagens';
+import { apagarImagem, resolverImagem } from '$lib/server/imagens';
 import { excluirImpressaoDaNuvem } from '$lib/server/nuvem/importacao';
 import { editarImpressao, estoqueDoRolo, excluirImpressao } from '$lib/server/repo';
 import {
@@ -109,6 +109,31 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		rolos: db.select().from(schema.rolo).all()
 	};
 };
+
+/** O caminho da capa guardada de uma impressão, lido ANTES de apagá-la. */
+function imagemDa(id: number): string | null {
+	return (
+		db
+			.select({ imagemPath: schema.impressao.imagemPath })
+			.from(schema.impressao)
+			.where(eq(schema.impressao.id, id))
+			.get()?.imagemPath ?? null
+	);
+}
+
+/**
+ * Apagada a impressão, a capa dela ficava para sempre em `uploads/nuvem/`.
+ * Só sai do disco se nenhuma outra linha aponta para o mesmo arquivo.
+ */
+async function apagarImagemOrfa(imagem: string | null): Promise<void> {
+	if (!imagem) return;
+	const outra = db
+		.select({ id: schema.impressao.id })
+		.from(schema.impressao)
+		.where(eq(schema.impressao.imagemPath, imagem))
+		.get();
+	if (!outra) await apagarImagem(imagem);
+}
 
 export const actions: Actions = {
 	editar: async ({ request, params }) => {
@@ -231,8 +256,10 @@ export const actions: Actions = {
 		// apaga nada.
 		if (form.get('confirmar') !== '1') return fail(400, { erro: 'exclusão não confirmada' });
 
+		const imagem = imagemDa(id.valor);
 		const r = excluirImpressao(db, id.valor);
 		if (!r.ok) return fail(400, { erro: r.erro });
+		await apagarImagemOrfa(imagem);
 
 		redirect(303, '/impressoes');
 	},
@@ -271,8 +298,10 @@ export const actions: Actions = {
 			return fail(400, { erro: 'confirme a exclusão para continuar' });
 		}
 
+		const imagem = imagemDa(id.valor);
 		const r = excluirImpressaoDaNuvem(db, id.valor);
 		if (!r.ok) return fail(400, { erro: r.erro });
+		await apagarImagemOrfa(imagem);
 
 		throw redirect(303, '/impressoes?excluida=' + encodeURIComponent(r.nome));
 	}
