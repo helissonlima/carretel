@@ -11,8 +11,9 @@
  import FiguraRolo from './FiguraRolo.svelte';
  import Icone from './Icone.svelte';
  import RoloNaPrateleira from './RoloNaPrateleira.svelte';
+ import { fotoDaImpressora } from '$lib/modelos-impressora';
  type Rolo = { id:number; codigo:string; marca:string; material:string; cor:string; corHex:string|null; status:'fechado'|'aberto'|'vazio'|'descartado'; precoPagoCents:number; pesoLiquidoInicialG:number; dataCompra:Date|null; imagemUrl?:string; estoque:{restanteG:number;percentual:number}; alertas?:{tipo:string}[]; diasSemSecar?:number|null; secagemRegistrada?:boolean };
- let { rolos, historico, impressoras, carregados, detalheId = null, regua }: { rolos:Rolo[]; historico:Rolo[]; impressoras:{id:number;nome:string}[]; carregados:{impressoraId:number;roloId:number;posicao:number}[]; detalheId?: number | null; /** A régua da tela: o peso líquido inicial do maior rolo (ver `$lib/regua`). */ regua: number } = $props();
+ let { rolos, historico, impressoras, carregados, detalheId = null, regua }: { rolos:Rolo[]; historico:Rolo[]; impressoras:{id:number;nome:string;modelo?:string}[]; carregados:{impressoraId:number;roloId:number;posicao:number}[]; detalheId?: number | null; /** A régua da tela: o peso líquido inicial do maior rolo (ver `$lib/regua`). */ regua: number } = $props();
  let interativa = $state(false);
  onMount(() => { interativa = true; });
  let impressoraId = $state(untrack(() => String(impressoras[0]?.id ?? '')));
@@ -33,6 +34,8 @@
  // escala só precisa ser dita quando os rolos têm capacidades diferentes.
  const capacidades = $derived(new Set(rolos.filter(r => r.pesoLiquidoInicialG > 0).map(r => r.pesoLiquidoInicialG)));
  const nomeDaImpressora = $derived(impressoras.find(i => String(i.id) === impressoraId)?.nome ?? '');
+ // A foto acompanha a máquina escolhida; sem o modelo (ou fora do catálogo), a genérica.
+ const fotoDaMaquina = $derived(fotoDaImpressora(impressoras.find(i => String(i.id) === impressoraId)?.modelo ?? ''));
  function armar(slot: number) {
   posicao = String(slot); armado = true; mensagem = '';
   // O que mudou está na prateleira, mais abaixo: o foco vai para a instrução.
@@ -65,7 +68,7 @@
  posição esperando e passa a escolha para a prateleira logo abaixo.
 -->
 <section class="na-impressora folha ativacao-interativa" aria-labelledby="titulo-carregados">
- <img class="na-impressora__maquina" src="/midia/impressora.webp" alt="" width="640" height="640" />
+ <img class="na-impressora__maquina" src={fotoDaMaquina} alt="" width="640" height="640" />
  <div class="na-impressora__corpo">
   <header class="faixa">
    <h2 id="titulo-carregados">Na impressora</h2>

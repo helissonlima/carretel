@@ -1,10 +1,11 @@
 /**
  * Catálogo de modelos de impressora para o cadastro.
  *
- * É SUGESTÃO, não regra: o campo `modelo` continua sendo texto livre, e uma
- * máquina fora desta lista é cadastrada do mesmo jeito. O catálogo só serve
- * para oferecer o nome (num `<datalist>`) e pré-preencher a potência média e a
- * vida útil quando o modelo é reconhecido.
+ * O cadastro oferece estes modelos numa LISTA (`<select>`); escolher um
+ * preenche a potência média e a vida útil e mostra a foto e a ficha técnica.
+ * Não é regra: "Outro modelo…" aceita texto livre, e o campo `modelo` da
+ * impressora continua sendo texto — o que se grava é o `modelo` daqui
+ * ("A1 mini"), nunca o `id`.
  *
  * Os números são ESTIMATIVAS de consumo médio imprimindo PLA com a mesa a
  * ~55–65 °C, não a potência nominal da fonte (que é o pico, com a mesa
@@ -13,8 +14,15 @@
  * ambiente. Quem tiver medidor deve trocar pelo valor medido: é ele que vira o
  * custo de energia. O preço nunca é sugerido — muda com loja, câmbio e
  * promoção, e um valor errado aqui vira depreciação errada sem ninguém notar.
+ *
+ * A ficha técnica (volume de impressão, temperaturas máximas de bico e mesa,
+ * câmara) vem das especificações publicadas pelos fabricantes, e é só
+ * referência para quem escolhe o modelo: nada no custo depende dela. A A2L é
+ * lançamento recente; confira na página da Bambu Lab se algo mudar.
  */
 export interface ModeloImpressora {
+	/** Chave estável do catálogo: é o valor da opção na lista e o nome da foto. */
+	id: string;
 	fabricante: string;
 	/** O texto gravado no campo `modelo` da impressora. */
 	modelo: string;
@@ -22,63 +30,138 @@ export interface ModeloImpressora {
 	potenciaMediaW: number;
 	/** Vida útil sugerida, em horas — o mesmo padrão do formulário. */
 	vidaUtilHoras: number;
+	/** Volume de impressão em mm: largura × profundidade × altura. */
+	volumeMm: { largura: number; profundidade: number; altura: number };
+	/** Temperatura máxima do bico, em °C. */
+	bicoMaxC: number;
+	/** Temperatura máxima da mesa, em °C. */
+	mesaMaxC: number;
+	/** Câmara fechada (P1S, X1C) ou aberta. */
+	camaraFechada: boolean;
+	/**
+	 * Caminho público da foto do modelo, ou `null`. Só é usada quando o id está
+	 * em `FOTOS_DISPONIVEIS` — ver `fotoDaImpressora`.
+	 */
+	foto: string | null;
 }
 
 /** Os padrões do formulário de cadastro (e do servidor, quando o campo vem em branco). */
 export const POTENCIA_PADRAO_W = 100;
 export const VIDA_UTIL_PADRAO_HORAS = 5000;
 
+/** O valor da opção "Outro modelo…" na lista, que revela o campo de texto livre. */
+export const OUTRO_MODELO = '__outro';
+
+/** A foto de quando o modelo não tem a sua (ou não está no catálogo). */
+export const FOTO_GENERICA = '/midia/impressora.webp';
+
+/**
+ * Os ids que JÁ têm foto em `static/midia/impressoras/<id>.webp`.
+ *
+ * A lista é explícita porque `fotoDaImpressora` roda também no navegador, onde
+ * não dá para perguntar ao disco se o arquivo existe — e uma `<img>` apontando
+ * para arquivo ausente é ícone quebrado no cartão. Para dar foto a um modelo:
+ * coloque o arquivo em `static/midia/impressoras/<id>.webp` (quadrado, fundo
+ * neutro, como a genérica) e acrescente o id aqui.
+ */
+export const FOTOS_DISPONIVEIS: readonly string[] = [];
+
+/** Caminho padrão da foto de um modelo do catálogo. */
+const foto = (id: string) => `/midia/impressoras/${id}.webp`;
+
 export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 	// Bambu Lab A1 mini: mesa 180×180, sem câmara. Medições ficam por volta de 70–80 W.
 	{
+		id: 'bambu-a1-mini',
 		fabricante: 'Bambu Lab',
 		modelo: 'A1 mini',
 		potenciaMediaW: 80,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 180, profundidade: 180, altura: 180 },
+		bicoMaxC: 300,
+		mesaMaxC: 80,
+		camaraFechada: false,
+		foto: foto('bambu-a1-mini')
 	},
 	// Bambu Lab A1: mesa 256×256, sem câmara. Medições ficam por volta de 90–100 W.
 	{
+		id: 'bambu-a1',
 		fabricante: 'Bambu Lab',
 		modelo: 'A1',
 		potenciaMediaW: 95,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 256, profundidade: 256, altura: 256 },
+		bicoMaxC: 300,
+		mesaMaxC: 100,
+		camaraFechada: false,
+		foto: foto('bambu-a1')
 	},
 	// Bambu Lab A2L: versão grande da A1 (mesa 330×320 mm), fonte de até 1000 W.
 	// Lançamento recente, sem medições publicadas que bastem: 150 W é ESTIMATIVA,
 	// proporcional à área de mesa maior. Troque pelo medido assim que puder.
 	{
+		id: 'bambu-a2l',
 		fabricante: 'Bambu Lab',
 		modelo: 'A2L',
 		potenciaMediaW: 150,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 330, profundidade: 320, altura: 325 },
+		bicoMaxC: 300,
+		mesaMaxC: 80,
+		camaraFechada: false,
+		foto: foto('bambu-a2l')
 	},
 	// Bambu Lab P1P, P1S e X1C: mesa 256×256 (P1S e X1C fechadas). Medições
 	// imprimindo PLA ficam por volta de 100–120 W; a nominal (350 W ou mais) é pico.
 	{
+		id: 'bambu-p1p',
 		fabricante: 'Bambu Lab',
 		modelo: 'P1P',
 		potenciaMediaW: 110,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 256, profundidade: 256, altura: 256 },
+		bicoMaxC: 300,
+		mesaMaxC: 100,
+		camaraFechada: false,
+		foto: foto('bambu-p1p')
 	},
 	{
+		id: 'bambu-p1s',
 		fabricante: 'Bambu Lab',
 		modelo: 'P1S',
 		potenciaMediaW: 110,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 256, profundidade: 256, altura: 256 },
+		bicoMaxC: 300,
+		mesaMaxC: 100,
+		camaraFechada: true,
+		foto: foto('bambu-p1s')
 	},
 	{
+		id: 'bambu-x1c',
 		fabricante: 'Bambu Lab',
 		modelo: 'X1C',
 		potenciaMediaW: 110,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 256, profundidade: 256, altura: 256 },
+		bicoMaxC: 300,
+		mesaMaxC: 110,
+		camaraFechada: true,
+		foto: foto('bambu-x1c')
 	},
 	// Creality Ender-3 S1 Pro: fonte de 350 W nominal; medições indicam ~70 W
 	// imprimindo PLA. 100 W deixa margem para mesa mais quente e ambiente frio.
 	{
+		id: 'creality-ender-3-s1-pro',
 		fabricante: 'Creality',
 		modelo: 'Ender-3 S1 Pro',
 		potenciaMediaW: 100,
-		vidaUtilHoras: 5000
+		vidaUtilHoras: 5000,
+		volumeMm: { largura: 220, profundidade: 220, altura: 270 },
+		bicoMaxC: 300,
+		mesaMaxC: 110,
+		camaraFechada: false,
+		foto: foto('creality-ender-3-s1-pro')
 	}
 ];
 
@@ -135,4 +218,67 @@ export function podeSugerir(
 	const n = Number(texto);
 	if (n === padrao) return true;
 	return !mexido && sugestoes.includes(n);
+}
+
+/** O modelo do catálogo pelo `id` (o valor da opção na lista), ou `null`. */
+export function modeloPorId(id: string): ModeloImpressora | null {
+	return MODELOS_IMPRESSORA.find((m) => m.id === id.trim()) ?? null;
+}
+
+/**
+ * O modelo do catálogo a partir do que o formulário mandou, ou `null`.
+ *
+ * Aceita o `id` (o que a lista envia) e também o texto ("A1 mini", "Bambu Lab
+ * A1"), que é o que vem de um formulário antigo ou do campo "Outro modelo…".
+ */
+export function modeloDoCatalogo(valor: string): ModeloImpressora | null {
+	return modeloPorId(valor) ?? buscarModelo(valor);
+}
+
+/**
+ * O texto a gravar no campo `modelo` da impressora.
+ *
+ * `escolha` é o valor da lista; com `OUTRO_MODELO`, vale o texto livre de
+ * `outro`. Se o texto (de um ou de outro) for um modelo do catálogo, grava a
+ * grafia do catálogo ("ender 3 s1 pro" → "Ender-3 S1 Pro"); senão, o texto como
+ * veio, sem os espaços das pontas. Vazio continua vazio — quem recusa é a
+ * action.
+ */
+export function textoDoModelo(escolha: string, outro = ''): string {
+	const valor = (escolha.trim() === OUTRO_MODELO ? outro : escolha).trim();
+	return modeloDoCatalogo(valor)?.modelo ?? valor;
+}
+
+/**
+ * O estado inicial da lista a partir de um modelo guardado ou de um eco.
+ *
+ * Um modelo do catálogo seleciona a opção dele; qualquer outro texto abre em
+ * "Outro modelo…" com o texto no campo livre. Vazio é "nada escolhido".
+ */
+export function escolhaDoModelo(
+	valor: string,
+	outro = ''
+): { escolha: string; outro: string } {
+	const v = valor.trim();
+	if (!v) return { escolha: '', outro: '' };
+	if (v === OUTRO_MODELO) return { escolha: OUTRO_MODELO, outro };
+	const m = modeloDoCatalogo(v);
+	return m ? { escolha: m.id, outro: '' } : { escolha: OUTRO_MODELO, outro: v };
+}
+
+/**
+ * A foto de uma impressora pelo texto do modelo dela.
+ *
+ * Usa a foto do modelo quando ele está no catálogo E o arquivo existe (ver
+ * `FOTOS_DISPONIVEIS`); em qualquer outro caso, a genérica.
+ */
+export function fotoDaImpressora(modelo: string): string {
+	const m = modeloDoCatalogo(modelo);
+	return m?.foto && FOTOS_DISPONIVEIS.includes(m.id) ? m.foto : FOTO_GENERICA;
+}
+
+/** "256 × 256 × 256 mm". */
+export function volumeTexto(m: ModeloImpressora): string {
+	const { largura, profundidade, altura } = m.volumeMm;
+	return `${largura} × ${profundidade} × ${altura} mm`;
 }

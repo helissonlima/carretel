@@ -221,8 +221,10 @@ describe('/impressoras ?/editar', () => {
 describe('/impressoras ?/criar', () => {
 	// A semântica de CRIAÇÃO não muda: lá o branco é "não preenchi", e o padrão
 	// documentado no formulário é a resposta certa.
+	// O modelo fica FORA do catálogo de propósito: com um modelo do catálogo, o
+	// branco cai nos números dele (ver `impressoras-acoes.test.ts`).
 	it('continua aceitando campos em branco e usando os padrões', async () => {
-		const r = await chamar(impressoras.criar, { nome: 'P1S', modelo: 'P1S' });
+		const r = await chamar(impressoras.criar, { nome: 'Prusa', modelo: 'Prusa MK4' });
 		expect(r.status).toBeUndefined();
 
 		const nova = db.select().from(schema.impressora).all().at(-1)!;

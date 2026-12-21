@@ -128,7 +128,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	return {
 		detalheId: idDaQuery(url.searchParams.get('detalhes')),
-		impressoras: db.select({id:schema.impressora.id,nome:schema.impressora.nome}).from(schema.impressora).where(eq(schema.impressora.ativa,true)).all(),
+		impressoras: db.select({ id: schema.impressora.id, nome: schema.impressora.nome, modelo: schema.impressora.modelo }).from(schema.impressora).where(eq(schema.impressora.ativa,true)).all(),
 		carregados: listarAtivos(db),
 		q,
 		// Token de envio desta renderização. Cada resposta carrega um novo, e o

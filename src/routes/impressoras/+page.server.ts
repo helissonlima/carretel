@@ -18,6 +18,13 @@ import {
 	campoPrecoObrigatorio,
 	ecoDoFormulario
 } from '$lib/server/formulario';
+import {
+	OUTRO_MODELO,
+	POTENCIA_PADRAO_W,
+	VIDA_UTIL_PADRAO_HORAS,
+	modeloDoCatalogo,
+	textoDoModelo
+} from '$lib/modelos-impressora';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -89,19 +96,28 @@ export const load: PageServerLoad = async ({ url }) => {
  * formulário volta preenchido e limpar um campo é um clique — cair no padrão
  * ali seria trocar 4.000,00 / 8.000 h / 150 W por 0 / 5000 / 100 e responder
  * "salva". A lista de campos fica uma só de propósito: duas cópias divergem.
+ *
+ * O modelo chega da LISTA: `modelo` é o id do catálogo (ou, de um formulário
+ * antigo, o texto), ou `__outro` com o texto livre em `modeloOutro`. O que se
+ * grava é sempre o texto ("A1 mini"). No cadastro, potência e vida útil em
+ * branco caem nos valores do modelo escolhido, e só fora do catálogo nos
+ * padrões de 100 W / 5000 h.
  */
 function lerCampos(form: FormData, modo: 'criar' | 'editar') {
 	const nome = String(form.get('nome') ?? '').trim();
-	const modelo = String(form.get('modelo') ?? '').trim();
+	const escolha = String(form.get('modelo') ?? '').trim();
+	const modelo = textoDoModelo(escolha, String(form.get('modeloOutro') ?? ''));
 	// O campo apontado é o primeiro que está vazio: marcar um controle já
-	// preenchido como inválido é pior do que não marcar nenhum.
+	// preenchido como inválido é pior do que não marcar nenhum. Com "Outro
+	// modelo…" escolhido, o vazio é o campo de texto livre, não a lista.
 	if (!nome || !modelo) {
 		return {
 			ok: false as const,
 			erro: 'nome e modelo são obrigatórios',
-			campo: !nome ? 'nome' : 'modelo'
+			campo: !nome ? 'nome' : escolha === OUTRO_MODELO ? 'modeloOutro' : 'modelo'
 		};
 	}
+	const doCatalogo = modeloDoCatalogo(modelo);
 
 	const preco =
 		modo === 'criar'
@@ -111,7 +127,11 @@ function lerCampos(form: FormData, modo: 'criar' | 'editar') {
 
 	const vidaUtilHoras =
 		modo === 'criar'
-			? campoNumericoPositivo(form.get('vidaUtilHoras'), 5000, 'vida útil')
+			? campoNumericoPositivo(
+					form.get('vidaUtilHoras'),
+					doCatalogo?.vidaUtilHoras ?? VIDA_UTIL_PADRAO_HORAS,
+					'vida útil'
+				)
 			: campoNumericoObrigatorio(form.get('vidaUtilHoras'), 'vida útil');
 	if (!vidaUtilHoras.ok) {
 		return { ok: false as const, erro: vidaUtilHoras.erro, campo: 'vidaUtilHoras' };
@@ -119,7 +139,11 @@ function lerCampos(form: FormData, modo: 'criar' | 'editar') {
 
 	const potenciaMediaW =
 		modo === 'criar'
-			? campoNumericoPositivo(form.get('potenciaMediaW'), 100, 'potência média')
+			? campoNumericoPositivo(
+					form.get('potenciaMediaW'),
+					doCatalogo?.potenciaMediaW ?? POTENCIA_PADRAO_W,
+					'potência média'
+				)
 			: campoNumericoObrigatorio(form.get('potenciaMediaW'), 'potência média');
 	if (!potenciaMediaW.ok) {
 		return { ok: false as const, erro: potenciaMediaW.erro, campo: 'potenciaMediaW' };
@@ -147,6 +171,7 @@ export const actions: Actions = {
 		const eco = ecoDoFormulario(form, [
 			'nome',
 			'modelo',
+			'modeloOutro',
 			'apelidoBambu',
 			'preco',
 			'vidaUtilHoras',
@@ -182,6 +207,7 @@ export const actions: Actions = {
 		const eco = ecoDoFormulario(form, [
 			'nome',
 			'modelo',
+			'modeloOutro',
 			'apelidoBambu',
 			'preco',
 			'vidaUtilHoras',

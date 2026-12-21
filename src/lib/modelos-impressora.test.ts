@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+	FOTO_GENERICA,
+	FOTOS_DISPONIVEIS,
 	MODELOS_IMPRESSORA,
+	OUTRO_MODELO,
 	POTENCIA_PADRAO_W,
 	buscarModelo,
+	escolhaDoModelo,
+	fotoDaImpressora,
+	modeloDoCatalogo,
 	nomeCompleto,
-	podeSugerir
+	podeSugerir,
+	textoDoModelo
 } from './modelos-impressora';
 
 describe('buscarModelo', () => {
@@ -82,5 +89,89 @@ describe('podeSugerir', () => {
 	it('não atropela valor medido nem o que foi digitado à mão', () => {
 		expect(podeSugerir('87', POTENCIA_PADRAO_W, sugestoes, false)).toBe(false);
 		expect(podeSugerir('95', POTENCIA_PADRAO_W, sugestoes, true)).toBe(false);
+	});
+});
+
+describe('ficha técnica', () => {
+	it('ids são únicos, em minúsculas com hífen, e não colidem com "Outro modelo…"', () => {
+		const ids = MODELOS_IMPRESSORA.map((m) => m.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		for (const id of ids) {
+			expect(id, id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+			expect(id).not.toBe(OUTRO_MODELO);
+		}
+	});
+
+	it('todo item tem volume, temperaturas e câmara coerentes', () => {
+		for (const m of MODELOS_IMPRESSORA) {
+			const { largura, profundidade, altura } = m.volumeMm;
+			for (const lado of [largura, profundidade, altura]) {
+				expect(Number.isInteger(lado) && lado >= 100 && lado <= 500, m.modelo).toBe(true);
+			}
+			expect(m.bicoMaxC >= 240 && m.bicoMaxC <= 350, m.modelo).toBe(true);
+			expect(m.mesaMaxC >= 60 && m.mesaMaxC <= 130, m.modelo).toBe(true);
+			expect(m.mesaMaxC < m.bicoMaxC, m.modelo).toBe(true);
+			expect(typeof m.camaraFechada, m.modelo).toBe('boolean');
+		}
+	});
+
+	it('só P1S e X1C são fechadas', () => {
+		const fechadas = MODELOS_IMPRESSORA.filter((m) => m.camaraFechada).map((m) => m.modelo);
+		expect(fechadas.sort()).toEqual(['P1S', 'X1C']);
+	});
+
+	it('a foto de cada modelo segue o caminho da pasta de fotos', () => {
+		for (const m of MODELOS_IMPRESSORA) {
+			expect(m.foto === null || m.foto === `/midia/impressoras/${m.id}.webp`, m.id).toBe(true);
+		}
+	});
+});
+
+describe('fotoDaImpressora', () => {
+	it('cai na genérica quando o modelo não tem foto (a pasta ainda está vazia)', () => {
+		for (const m of MODELOS_IMPRESSORA) {
+			if (!FOTOS_DISPONIVEIS.includes(m.id)) expect(fotoDaImpressora(m.modelo)).toBe(FOTO_GENERICA);
+		}
+	});
+
+	it('cai na genérica fora do catálogo ou sem modelo', () => {
+		expect(fotoDaImpressora('Prusa MK4')).toBe(FOTO_GENERICA);
+		expect(fotoDaImpressora('')).toBe(FOTO_GENERICA);
+	});
+
+	it('todo id em FOTOS_DISPONIVEIS é um modelo do catálogo', () => {
+		const ids = MODELOS_IMPRESSORA.map((m) => m.id);
+		for (const id of FOTOS_DISPONIVEIS) expect(ids).toContain(id);
+	});
+});
+
+describe('da lista para o texto gravado', () => {
+	it('o id do catálogo vira o texto do modelo', () => {
+		expect(textoDoModelo('bambu-a1-mini')).toBe('A1 mini');
+		expect(textoDoModelo('creality-ender-3-s1-pro')).toBe('Ender-3 S1 Pro');
+	});
+
+	it('"Outro modelo…" grava o texto livre, sem os espaços das pontas', () => {
+		expect(textoDoModelo(OUTRO_MODELO, '  Prusa MK4 ')).toBe('Prusa MK4');
+		expect(textoDoModelo(OUTRO_MODELO, '')).toBe('');
+	});
+
+	it('texto que é do catálogo grava a grafia do catálogo', () => {
+		expect(textoDoModelo('ender 3 s1 pro')).toBe('Ender-3 S1 Pro');
+		expect(textoDoModelo(OUTRO_MODELO, 'bambu lab p1s')).toBe('P1S');
+	});
+
+	it('modeloDoCatalogo aceita id e texto', () => {
+		expect(modeloDoCatalogo('bambu-x1c')?.modelo).toBe('X1C');
+		expect(modeloDoCatalogo('X1C')?.id).toBe('bambu-x1c');
+		expect(modeloDoCatalogo('Prusa MK4')).toBeNull();
+	});
+
+	it('escolhaDoModelo: do catálogo seleciona a opção; fora dele abre em "Outro modelo…"', () => {
+		expect(escolhaDoModelo('A1')).toEqual({ escolha: 'bambu-a1', outro: '' });
+		expect(escolhaDoModelo('bambu-p1p')).toEqual({ escolha: 'bambu-p1p', outro: '' });
+		expect(escolhaDoModelo('Prusa MK4')).toEqual({ escolha: OUTRO_MODELO, outro: 'Prusa MK4' });
+		expect(escolhaDoModelo(OUTRO_MODELO, 'Voron')).toEqual({ escolha: OUTRO_MODELO, outro: 'Voron' });
+		expect(escolhaDoModelo('')).toEqual({ escolha: '', outro: '' });
 	});
 });

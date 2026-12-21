@@ -12,11 +12,12 @@
 		MODELOS_IMPRESSORA,
 		POTENCIA_PADRAO_W,
 		VIDA_UTIL_PADRAO_HORAS,
-		buscarModelo,
-		nomeCompleto,
+		escolhaDoModelo,
+		fotoDaImpressora,
 		podeSugerir,
 		type ModeloImpressora
 	} from '$lib/modelos-impressora';
+	import SeletorModelo from './SeletorModelo.svelte';
 
 	let { data, form } = $props();
 
@@ -52,15 +53,17 @@
 	);
 
 	// ── Catálogo de modelos ────────────────────────────────────────────────
-	// O `<datalist>` sozinho já oferece os modelos, com ou sem JavaScript. O
-	// pré-preenchimento da potência e da vida útil é melhoria: os campos seguem
-	// sem controle (`value` inicial), e o script só escreve neles quando
-	// `podeSugerir` deixa — vazio, no padrão, ou numa sugestão anterior que
-	// ninguém mexeu. Valor medido e digitado não é atropelado.
+	// O modelo é escolhido numa LISTA (`SeletorModelo`), que funciona sem
+	// JavaScript. O pré-preenchimento do nome, da potência e da vida útil é
+	// melhoria: os campos seguem sem controle (`value` inicial), e o script só
+	// escreve neles quando `podeSugerir` deixa — vazio, no padrão, ou numa
+	// sugestão anterior que ninguém mexeu. Valor medido e digitado não é
+	// atropelado.
 	type ComCampo = Event & { currentTarget: HTMLInputElement };
 
 	const sugestoesPotencia = [...new Set(MODELOS_IMPRESSORA.map((m) => m.potenciaMediaW))];
 	const sugestoesVida = [...new Set(MODELOS_IMPRESSORA.map((m) => m.vidaUtilHoras))];
+	const nomesDoCatalogo = MODELOS_IMPRESSORA.map((m) => m.modelo);
 
 	function sugerir(
 		form: HTMLFormElement,
@@ -76,15 +79,22 @@
 		}
 	}
 
-	function preencherDoModelo(campoModelo: HTMLInputElement) {
-		const m = buscarModelo(campoModelo.value);
-		const form = campoModelo.form;
-		if (!m || !form) return;
+	function preencherDoModelo(m: ModeloImpressora | null, form: HTMLFormElement) {
+		if (!m) return;
+		// O nome só é sugerido vazio, ou quando ainda é o nome de outro modelo
+		// escolhido antes e ninguém mexeu nele (trocar A1 por P1S leva o nome junto).
+		const nome = form.elements.namedItem('nome');
+		if (
+			nome instanceof HTMLInputElement &&
+			(!nome.value.trim() || (nome.dataset.mexido !== '1' && nomesDoCatalogo.includes(nome.value)))
+		) {
+			nome.value = m.modelo;
+		}
 		sugerir(form, 'potenciaMediaW', m.potenciaMediaW, POTENCIA_PADRAO_W, sugestoesPotencia);
 		sugerir(form, 'vidaUtilHoras', m.vidaUtilHoras, VIDA_UTIL_PADRAO_HORAS, sugestoesVida);
 	}
 
-	// Mexer à mão num número marca o campo: daí em diante só vazio ou padrão
+	// Mexer à mão num campo marca o campo: daí em diante só vazio ou padrão
 	// deixam o modelo sobrescrever. O marcador vive no próprio `<input>`, e some
 	// com ele (o formulário de edição é recriado a cada impressora) ou quando o
 	// formulário é limpo depois de salvar.
@@ -96,37 +106,21 @@
 		for (const campo of form.querySelectorAll<HTMLInputElement>('input[data-mexido]')) {
 			delete campo.dataset.mexido;
 		}
-		if (form.id === 'form-nova') modeloDoCadastro = null;
 	}
 
-	// O modelo que está no campo agora, para a dica da potência. `null` é "não
-	// digitado nesta visita": vale o que a página trouxe (o eco de um erro, ou
-	// o que estava guardado).
-	let modeloDoCadastro = $state<string | null>(null);
-	let modeloDaEdicao = $state<{ id: number; texto: string } | null>(null);
-
-	const sugeridoNoCadastro = $derived(
-		buscarModelo(modeloDoCadastro ?? digitadoDoCadastro.modelo ?? '')
+	// A escolha inicial da lista: o eco de um erro, ou o que estava guardado.
+	// Um modelo fora do catálogo abre em "Outro modelo…" com o texto preenchido.
+	const inicialDoCadastro = $derived(
+		escolhaDoModelo(digitadoDoCadastro.modelo ?? '', digitadoDoCadastro.modeloOutro ?? '')
 	);
-	const sugeridoNaEdicao = $derived(
-		editando
-			? buscarModelo(
-					modeloDaEdicao?.id === editando.id
-						? modeloDaEdicao.texto
-						: (digitadoDaEdicao.modelo ?? editando.modelo)
-				)
-			: null
+	const inicialDaEdicao = $derived(
+		!editando
+			? { escolha: '', outro: '' }
+			: digitadoDaEdicao.modelo !== undefined
+				? escolhaDoModelo(digitadoDaEdicao.modelo, digitadoDaEdicao.modeloOutro ?? '')
+				: escolhaDoModelo(editando.modelo)
 	);
-
-	const dicaDaPotencia = (m: ModeloImpressora | null) =>
-		m ? `Média típica de uma ${nomeCompleto(m)}: ${m.potenciaMediaW} W (estimativa).` : undefined;
 </script>
-
-<datalist id="modelos-impressora">
-	{#each MODELOS_IMPRESSORA as m (m.modelo)}
-		<option value={m.modelo}>{nomeCompleto(m)}</option>
-	{/each}
-</datalist>
 
 <header class="topo">
 	<h1>Impressoras</h1>
@@ -197,18 +191,11 @@
 						value={digitadoDaEdicao.nome ?? editando.nome}
 						erro={erroDaEdicao}
 					/>
-					<Entrada
-						rotulo="modelo"
-						nome="modelo"
-						required
-						value={digitadoDaEdicao.modelo ?? editando.modelo}
+					<SeletorModelo
+						escolhaInicial={inicialDaEdicao.escolha}
+						outroInicial={inicialDaEdicao.outro}
 						erro={erroDaEdicao}
-						list="modelos-impressora"
-						autocomplete="off"
-						oninput={(e: ComCampo) => {
-							if (editando) modeloDaEdicao = { id: editando.id, texto: e.currentTarget.value };
-							preencherDoModelo(e.currentTarget);
-						}}
+						onescolha={preencherDoModelo}
 					/>
 					<Entrada
 						rotulo="apelido na Bambu"
@@ -244,7 +231,6 @@
 						required
 						value={digitadoDaEdicao.potenciaMediaW ?? editando.potenciaMediaW}
 						erro={erroDaEdicao}
-						dica={dicaDaPotencia(sugeridoNaEdicao)}
 						oninput={marcarMexido}
 					/>
 				</div>
@@ -301,7 +287,7 @@
 -->
 {#each data.impressoras as i (i.id)}
 	<article class="maquina" aria-labelledby="maquina-{i.id}">
-		<img class="maquina__figura" src="/midia/impressora.webp" alt="" width="640" height="640" />
+		<img class="maquina__figura" src={fotoDaImpressora(i.modelo)} alt="" width="640" height="640" />
 		<div class="maquina__corpo">
 			<header class="faixa">
 				<h2 id="maquina-{i.id}">{i.nome}</h2>
@@ -378,20 +364,13 @@
 				value={digitadoDoCadastro.nome ?? ''}
 				erro={erroDoCadastro}
 				placeholder="Como você chama esta máquina"
+				oninput={marcarMexido}
 			/>
-			<Entrada
-				rotulo="modelo"
-				nome="modelo"
-				required
-				value={digitadoDoCadastro.modelo ?? ''}
+			<SeletorModelo
+				escolhaInicial={inicialDoCadastro.escolha}
+				outroInicial={inicialDoCadastro.outro}
 				erro={erroDoCadastro}
-				placeholder="A1, P1S, Ender-3 S1 Pro"
-				list="modelos-impressora"
-				autocomplete="off"
-				oninput={(e: ComCampo) => {
-					modeloDoCadastro = e.currentTarget.value;
-					preencherDoModelo(e.currentTarget);
-				}}
+				onescolha={preencherDoModelo}
 			/>
 			<Entrada
 				rotulo="apelido na Bambu"
@@ -414,6 +393,7 @@
 				nome="vidaUtilHoras"
 				type="number"
 				inputmode="numeric"
+				defaultValue={String(VIDA_UTIL_PADRAO_HORAS)}
 				value={digitadoDoCadastro.vidaUtilHoras ?? String(VIDA_UTIL_PADRAO_HORAS)}
 				erro={erroDoCadastro}
 				dica="Com o preço, vira a depreciação por hora."
@@ -424,9 +404,10 @@
 				nome="potenciaMediaW"
 				type="number"
 				inputmode="numeric"
+				defaultValue={String(POTENCIA_PADRAO_W)}
 				value={digitadoDoCadastro.potenciaMediaW ?? String(POTENCIA_PADRAO_W)}
 				erro={erroDoCadastro}
-				dica={`Vira o custo de energia.${sugeridoNoCadastro ? ' ' + dicaDaPotencia(sugeridoNoCadastro) : ''}`}
+				dica="Vira o custo de energia. Sem medidor, vale a potência típica do modelo."
 				oninput={marcarMexido}
 			/>
 		</div>
