@@ -326,3 +326,51 @@ export function campoPreco(bruto: FormDataEntryValue | null, nome: string): Camp
 	}
 	return { ok: true, valor: cents };
 }
+
+/**
+ * Inteiro sem sinal com padrão para vazio: unidades da placa (padrão 1, mínimo
+ * 1) e minutos de acabamento (padrão 0, mínimo 0). Texto que não é inteiro é
+ * recusado no campo, nunca vira o padrão em silêncio.
+ */
+export function campoInteiro(
+	bruto: FormDataEntryValue | null,
+	padrao: number,
+	minimo: number,
+	nome: string
+): CampoNumerico {
+	const texto = String(bruto ?? '').trim();
+	if (!texto) return { ok: true, valor: padrao };
+	const valor = paraNumero(texto);
+	if (!Number.isInteger(valor)) return { ok: false, erro: `${nome}: use um número inteiro` };
+	if (valor < minimo) return { ok: false, erro: `${nome} deve ser pelo menos ${minimo}` };
+	if (valor > 1_000_000) return { ok: false, erro: `${nome} é grande demais` };
+	return { ok: true, valor };
+}
+
+/**
+ * Percentual em pontos (15 = 15%), com vírgula ou ponto e `%` opcional. Vazio
+ * vale 0. `maximo` é exclusivo quando `abaixoDe` (taxa e imposto precisam ficar
+ * abaixo de 100%, ou não existe preço que pague o custo).
+ */
+export function campoPercentual(
+	bruto: FormDataEntryValue | null,
+	nome: string,
+	maximo: number,
+	abaixoDe = false
+): CampoNumerico {
+	const texto = String(bruto ?? '')
+		.trim()
+		.replace(/%$/, '')
+		.trim();
+	if (!texto) return { ok: true, valor: 0 };
+	const valor = paraNumero(texto);
+	if (!Number.isFinite(valor)) return { ok: false, erro: `${nome}: "${texto}" não é um número` };
+	if (valor < 0) return { ok: false, erro: `${nome} não pode ser negativa` };
+	if (abaixoDe ? valor >= maximo : valor > maximo) {
+		return {
+			ok: false,
+			erro: `${nome} deve ser ${abaixoDe ? 'menor que' : 'no máximo'} ${maximo}%`
+		};
+	}
+	return { ok: true, valor };
+}

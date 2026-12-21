@@ -219,4 +219,32 @@ describe('resultado do registro de impressão', () => {
 		expect(r.data?.campo).toBe(campo);
 		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
 	});
+
+	it('grava unidades, acabamento e insumos do formulário', async () => {
+		db.update(schema.config).set({ valorHoraCents: 3000 }).run();
+		const r = await criar({ unidades: '4', acabamentoMin: '20', insumos: '3,50' });
+		const gravada = db
+			.select()
+			.from(schema.impressao)
+			.where(eq(schema.impressao.id, Number(r.registro!.id)))
+			.get();
+		expect(gravada).toMatchObject({
+			unidades: 4,
+			acabamentoMin: 20,
+			custoMaoDeObraCents: 1000,
+			custoInsumosCents: 350
+		});
+	});
+
+	it.each([
+		['unidades', '0'],
+		['unidades', '2,5'],
+		['acabamentoMin', '-3'],
+		['insumos', 'abc']
+	])('recusa %s inválido (%s)', async (campo, valor) => {
+		const r = (await criar({ [campo]: valor })) as Retorno & { data?: { campo?: string } };
+		expect(r.status).toBe(400);
+		expect(r.data?.campo).toBe(campo);
+		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
+	});
 });

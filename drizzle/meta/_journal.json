@@ -43,6 +43,13 @@
       "when": 1797812672440,
       "tag": "0005_indices_chaves_estrangeiras",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797815386710,
+      "tag": "0006_preco_de_venda",
+      "breakpoints": true
     }
   ]
 }

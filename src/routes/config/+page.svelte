@@ -5,9 +5,22 @@
 	import Estado from '$lib/componentes/Estado.svelte';
 	import Icone from '$lib/componentes/Icone.svelte';
 	import { centavosParaTexto } from '$lib/dinheiro';
-	import { dataHora, frase } from '$lib/formato';
+	import { erroDeCampo } from '$lib/erro-campo';
+	import { dataHora, frase, numero } from '$lib/formato';
 
 	let { data, form } = $props();
+
+	// O erro e o que foi digitado só marcam o formulário de venda quando vieram dele.
+	const daVenda = $derived(
+		(form as { formulario?: string } | null)?.formulario === 'venda' ? form : null
+	);
+	const erroVenda = $derived(erroDeCampo(daVenda) ?? undefined);
+	const vendaDigitada = $derived(
+		((daVenda as { valores?: Record<string, string> } | null)?.valores ?? {}) as Record<
+			string,
+			string
+		>
+	);
 </script>
 
 <header class="topo">
@@ -25,6 +38,12 @@
 	</p>
 {:else if form?.avisoCatalogo}
 	<p class="retorno" role="status"><Icone nome="sucesso" />{frase(form.avisoCatalogo)}</p>
+{:else if form?.erroVenda}
+	<p class="retorno retorno--falha" role="alert">
+		<Icone nome="falha" />{frase(form.erroVenda)}
+	</p>
+{:else if form?.avisoVenda}
+	<p class="retorno" role="status"><Icone nome="sucesso" />{frase(form.avisoVenda)}</p>
 {:else if form?.avisoToken}
 	<p class="retorno" role="status"><Icone nome="sucesso" />{frase(form.avisoToken)}</p>
 {:else if form?.avisoTarifa}
@@ -63,6 +82,55 @@
 			</label>
 			<div class="crt-acoes">
 				<button class="acao acao--sinal" type="submit">Salvar custo</button>
+			</div>
+		</form>
+	</section>
+
+	<section class="folha" id="venda" aria-labelledby="titulo-venda">
+		<header class="faixa">
+			<h2 id="titulo-venda"><Icone nome="etiqueta" />Preço de venda</h2>
+		</header>
+		<p class="nota">
+			O preço sugerido de cada peça é o custo dela (impressão, acabamento e insumos, por unidade)
+			com a sua margem, já contando a taxa do marketplace e o imposto, que saem do preço.
+		</p>
+		<form class="crt-corpo" method="POST" action="?/salvarVenda" use:enhance={manterCampos}>
+			<div class="crt-grade" style="--crt-min: 180px; --crt-max: 240px">
+				<Entrada
+					rotulo="margem (%)"
+					nome="margem"
+					inputmode="decimal"
+					value={vendaDigitada.margem ?? numero(data.config.margemPct, 1)}
+					erro={erroVenda}
+					dica="Sobre o custo. 100% é vender pelo dobro."
+				/>
+				<Entrada
+					rotulo="taxa do marketplace (%)"
+					nome="taxaVenda"
+					inputmode="decimal"
+					value={vendaDigitada.taxaVenda ?? numero(data.config.taxaVendaPct, 1)}
+					erro={erroVenda}
+					dica="Mercado Livre, Shopee, cartão. 0 se vende direto."
+				/>
+				<Entrada
+					rotulo="imposto (%)"
+					nome="imposto"
+					inputmode="decimal"
+					value={vendaDigitada.imposto ?? numero(data.config.impostoPct, 1)}
+					erro={erroVenda}
+					dica="Sobre o preço de venda (ex.: Simples Nacional)."
+				/>
+				<Entrada
+					rotulo="valor da hora de acabamento (R$)"
+					nome="valorHora"
+					inputmode="decimal"
+					value={vendaDigitada.valorHora ?? centavosParaTexto(data.config.valorHoraCents)}
+					erro={erroVenda}
+					dica="Vale para as impressões registradas daqui em diante."
+				/>
+			</div>
+			<div class="crt-acoes">
+				<button class="acao acao--sinal" type="submit">Salvar preço de venda</button>
 			</div>
 		</form>
 	</section>

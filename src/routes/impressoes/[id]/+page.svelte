@@ -12,6 +12,7 @@
 	import RenderPeca from '$lib/componentes/RenderPeca.svelte';
 	import SeletorFilamento from '$lib/componentes/SeletorFilamento.svelte';
 	import { erroDeCampo } from '$lib/erro-campo';
+	import { centavosParaTexto } from '$lib/dinheiro';
 	import { FINALIDADES } from '$lib/finalidade';
 	import {
 		ESTADO_DA_IMPRESSAO,
@@ -347,6 +348,37 @@
 							{erro}
 						/>
 					</div>
+					<fieldset class="crt-grupo">
+						<legend>Venda</legend>
+						<div class="crt-grade" style="--crt-min: 160px">
+							<Entrada
+								rotulo="unidades na placa"
+								nome="unidades"
+								type="number"
+								inputmode="numeric"
+								value={d.unidades ?? i.unidades}
+								{erro}
+								dica="Quantas peças saíram desta impressão."
+							/>
+							<Entrada
+								rotulo="acabamento (min)"
+								nome="acabamentoMin"
+								type="number"
+								inputmode="numeric"
+								value={d.acabamentoMin ?? i.acabamentoMin}
+								{erro}
+								dica="Lixar, pintar, montar. Vira mão de obra pelo valor da hora."
+							/>
+							<Entrada
+								rotulo="insumos (R$)"
+								nome="insumos"
+								inputmode="decimal"
+								value={d.insumos ?? centavosParaTexto(i.custoInsumosCents)}
+								{erro}
+								dica="Parafusos, ímãs, tinta, embalagem."
+							/>
+						</div>
+					</fieldset>
 					<Entrada
 						rotulo="observações"
 						nome="observacoes"
@@ -412,6 +444,63 @@
 				<p class="nota">
 					Valor fixado no registro. Editar permite recalcular com os preços de hoje.
 				</p>
+			</section>
+
+			<!-- Preço de venda: o custo da peça inteira (impressão + acabamento + insumos) por unidade. -->
+			<section class="folha venda" aria-labelledby="titulo-venda">
+				<h2 class="venda__titulo" id="titulo-venda">Preço de venda</h2>
+				{#if data.venda.preco.ok}
+					{@const p = data.venda.preco}
+					<dl class="venda__precos">
+						<div class="venda__sugerido">
+							<dt>Sugerido</dt>
+							<dd class="num">{reais(p.sugeridoCents)}</dd>
+						</div>
+						<div>
+							<dt>Mínimo</dt>
+							<dd class="num">{reais(p.minimoCents)}</dd>
+						</div>
+						<div>
+							<dt>Lucro por unidade</dt>
+							<dd class="num">{reais(p.lucroCents)}</dd>
+						</div>
+					</dl>
+					<ul class="venda__conta">
+						<li>
+							<span>Impressão</span><strong>{reais(i.custoTotalCents)}</strong>
+						</li>
+						<li>
+							<span>Acabamento ({i.acabamentoMin} min)</span><strong>
+								{reais(i.custoMaoDeObraCents)}
+							</strong>
+						</li>
+						<li>
+							<span>Insumos</span><strong>{reais(i.custoInsumosCents)}</strong>
+						</li>
+						<li class="venda__conta-total">
+							<span>
+								Custo por unidade{i.unidades > 1 ? ` (÷ ${i.unidades} unidades)` : ''}
+							</span><strong>{reais(p.custoUnidadeCents)}</strong>
+						</li>
+						{#if p.taxasCents > 0}
+							<li>
+								<span>Taxa e imposto no sugerido</span><strong>{reais(p.taxasCents)}</strong>
+							</li>
+						{/if}
+					</ul>
+					<p class="nota">
+						Margem de {numero(data.venda.margemPct, 0)}%{data.venda.taxaVendaPct > 0
+							? `, taxa do marketplace de ${numero(data.venda.taxaVendaPct, 1)}%`
+							: ''}{data.venda.impostoPct > 0
+							? `, imposto de ${numero(data.venda.impostoPct, 1)}%`
+							: ''}.
+						<a href="/config#venda">Mudar em Configurações</a>
+					</p>
+				{:else}
+					<p class="nota">
+						{data.venda.preco.erro}. <a href="/config#venda">Corrigir em Configurações</a>
+					</p>
+				{/if}
 			</section>
 
 			<!-- O rolo que pagou por esta peça: o objeto, o nome e o código escrito no carretel. -->

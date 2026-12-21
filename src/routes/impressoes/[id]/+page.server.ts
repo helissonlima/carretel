@@ -4,10 +4,13 @@ import { db, schema } from '$lib/server/db';
 import { lerDoProjeto } from '$lib/projeto';
 import { apagarImagem, resolverImagem } from '$lib/server/imagens';
 import { excluirImpressaoDaNuvem } from '$lib/server/nuvem/importacao';
-import { editarImpressao, estoqueDoRolo, excluirImpressao } from '$lib/server/repo';
+import { editarImpressao, estoqueDoRolo, excluirImpressao, lerConfig } from '$lib/server/repo';
+import { calcularPreco } from '$lib/preco';
 import {
 	campoDataHoraObrigatoria,
 	campoId,
+	campoInteiro,
+	campoPreco,
 	campoNumericoObrigatorio,
 	campoNumericoOpcional,
 	ecoDoFormulario
@@ -100,6 +103,26 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		nivelDoRolo,
 		impressora,
 		projeto,
+		// Preço de venda: custo congelado da peça + margem e taxas de HOJE (a
+		// sugestão acompanha a configuração; o custo não).
+		venda: (() => {
+			const cfg = lerConfig(db);
+			return {
+				margemPct: cfg.margemPct,
+				taxaVendaPct: cfg.taxaVendaPct,
+				impostoPct: cfg.impostoPct,
+				valorHoraCents: cfg.valorHoraCents,
+				preco: calcularPreco({
+					impressaoCents: impressao.custoTotalCents,
+					maoDeObraCents: impressao.custoMaoDeObraCents,
+					insumosCents: impressao.custoInsumosCents,
+					unidades: impressao.unidades,
+					margemPct: cfg.margemPct,
+					taxaVendaPct: cfg.taxaVendaPct,
+					impostoPct: cfg.impostoPct
+				})
+			};
+		})(),
 		// Editar e confirmar exclusão são passos revelados por query string, e
 		// não JavaScript: a confirmação que só existe no cliente vira exclusão
 		// silenciosa quando o script não roda.
@@ -158,7 +181,10 @@ export const actions: Actions = {
 			'paredes',
 			'infillPct',
 			'finalidade',
-			'observacoes'
+			'observacoes',
+			'unidades',
+			'acabamentoMin',
+			'insumos'
 		]);
 		const recusar = (erro: string, campo: string) => fail(400, { erro, campo, valores: eco });
 
@@ -213,6 +239,25 @@ export const actions: Actions = {
 			return recusar('finalidade inválida', 'finalidade');
 		}
 
+		// Venda: um campo que não veio no formulário não mexe no que está gravado
+		// (outra tela pode postar aqui sem eles); o que veio é validado.
+		const venda: { unidades?: number; acabamentoMin?: number; custoInsumosCents?: number } = {};
+		if (form.has('unidades')) {
+			const u = campoInteiro(form.get('unidades'), 1, 1, 'unidades');
+			if (!u.ok) return recusar(u.erro, 'unidades');
+			venda.unidades = u.valor;
+		}
+		if (form.has('acabamentoMin')) {
+			const a = campoInteiro(form.get('acabamentoMin'), 0, 0, 'acabamento');
+			if (!a.ok) return recusar(a.erro, 'acabamentoMin');
+			venda.acabamentoMin = a.valor;
+		}
+		if (form.has('insumos')) {
+			const i = campoPreco(form.get('insumos'), 'insumos');
+			if (!i.ok) return recusar(i.erro, 'insumos');
+			venda.custoInsumosCents = i.valor;
+		}
+
 		// Existência de impressora, rolo e da própria impressão mora em
 		// `editarImpressao`: um id inexistente volta como erro de formulário, não
 		// como `FOREIGN KEY constraint failed` (que seria 500).
@@ -235,7 +280,8 @@ export const actions: Actions = {
 				paredes: paredes.valor,
 				infillPct: infillPct.valor,
 				finalidade: finalidadeBruta as (typeof FINALIDADES)[number],
-				observacoes: String(form.get('observacoes') ?? '').trim() || null
+				observacoes: String(form.get('observacoes') ?? '').trim() || null,
+				...venda
 			},
 			form.get('recalcular') === 'on'
 		);

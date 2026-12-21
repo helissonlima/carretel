@@ -24,6 +24,7 @@ Regras curtas tiradas das entradas abaixo. Confira antes de alterar a área cita
 - **Valor de formulário malformado virando zero ou passando por cast.** Texto que o parser não entende é recusado no campo (nunca vira 0 em silêncio), e enum (`status`, `finalidade`) é conferido contra a lista antes de gravar. O registro e a edição precisam aplicar a MESMA regra.
 - **Estado do rolo inferido só por gesto explícito.** Alerta e status não podem depender de o usuário ter clicado "abrir": consumo registrado já prova que o rolo foi aberto, e "acabando" depende só do saldo.
 - **Gesto repetido (aba antiga, duplo clique) sobrescrevendo dado histórico.** Ações idempotentes usam `coalesce`/`where status = ...` em vez de gravar `new Date()` por cima.
+- **Teste de migração que compara linhas inteiras.** Um teste de upgrade que migra até a versão mais nova quebra a cada coluna nova, sem perda de dado. Compare só as colunas que existiam antes (ver `migracao-filamentos-ativos.test.ts`).
 - **Formulário com `use:enhance` que reseta.** Campo com valor padrão precisa de `defaultValue` explícito; o `value` do Svelte não o define e o `form.reset()` esvazia o campo.
 
 ## Registro de bugs

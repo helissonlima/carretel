@@ -3,6 +3,7 @@ import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { proximoCodigo, type TipoDoRolo } from '$lib/codigo';
 import type { Finalidade } from '$lib/finalidade';
 import { calcularCusto } from './custo';
+import { custoMaoDeObra } from '$lib/preco';
 import * as schema from './db/schema';
 import {
 	OBSERVACAO_PESAGEM_FINAL,
@@ -56,6 +57,10 @@ export interface DadosImpressao {
 	/** O projeto na nuvem (`designId`), como texto. Ver `schema.impressao`. */
 	projetoIdNuvem?: string | null;
 	observacoes?: string | null;
+	/** Venda (ver `$lib/preco`): quantas peças saíram da placa e os custos extras. */
+	unidades?: number;
+	acabamentoMin?: number;
+	custoInsumosCents?: number;
 }
 
 export function lerConfig(db: Db) {
@@ -144,6 +149,8 @@ export interface AlvoCusto {
 	 * manutenção.
 	 */
 	impressaoId?: number;
+	/** Minutos de acabamento: viram a mão de obra pelo valor da hora de hoje. */
+	acabamentoMin?: number;
 }
 
 export interface ColunasCusto {
@@ -152,6 +159,8 @@ export interface ColunasCusto {
 	custoDepreciacaoCents: number;
 	custoManutencaoCents: number;
 	custoTotalCents: number;
+	/** Fora do total da impressão; entra no custo da peça vendida (`$lib/preco`). */
+	custoMaoDeObraCents: number;
 }
 
 /**
@@ -205,7 +214,8 @@ export function colunasDeCusto(db: Db, alvo: AlvoCusto): ColunasCusto | null {
 		custoEnergiaCents: custo.energiaCents,
 		custoDepreciacaoCents: custo.depreciacaoCents,
 		custoManutencaoCents: custo.manutencaoCents,
-		custoTotalCents: custo.totalCents
+		custoTotalCents: custo.totalCents,
+		custoMaoDeObraCents: custoMaoDeObra(alvo.acabamentoMin ?? 0, cfg.valorHoraCents)
 	};
 }
 
@@ -214,7 +224,8 @@ export function registrarImpressao(db: Db, dados: DadosImpressao) {
 		impressoraId: dados.impressoraId,
 		roloId: dados.roloId,
 		gramas: dados.gramas,
-		duracaoS: dados.duracaoS
+		duracaoS: dados.duracaoS,
+		acabamentoMin: dados.acabamentoMin ?? 0
 	});
 	// Contrato antigo preservado: quem registra já validou a existência na
 	// action, e um id inexistente aqui é erro de programação, não de usuário.
@@ -268,7 +279,8 @@ export function recalcularImpressao(db: Db, id: number): boolean {
 		roloId: imp.roloId,
 		gramas: imp.gramas,
 		duracaoS: imp.duracaoS,
-		impressaoId: imp.id
+		impressaoId: imp.id,
+		acabamentoMin: imp.acabamentoMin
 	});
 	if (!custo) return false;
 
@@ -493,6 +505,10 @@ export interface EdicaoImpressao {
 	infillPct?: number | null;
 	finalidade: 'estudio' | 'homelab' | 'conteudo' | 'pessoal' | 'outro';
 	observacoes?: string | null;
+	/** Ausentes não mexem. Mudar os minutos refaz a mão de obra com o valor da hora de hoje. */
+	unidades?: number;
+	acabamentoMin?: number;
+	custoInsumosCents?: number;
 }
 
 /**
@@ -548,7 +564,17 @@ export function editarImpressao(
 				paredes: dados.paredes ?? null,
 				infillPct: dados.infillPct ?? null,
 				finalidade: dados.finalidade,
-				observacoes: dados.observacoes ?? null
+				observacoes: dados.observacoes ?? null,
+				...(dados.unidades === undefined ? {} : { unidades: dados.unidades }),
+				...(dados.custoInsumosCents === undefined
+					? {}
+					: { custoInsumosCents: dados.custoInsumosCents }),
+				...(dados.acabamentoMin === undefined || dados.acabamentoMin === atual.acabamentoMin
+					? {}
+					: {
+							acabamentoMin: dados.acabamentoMin,
+							custoMaoDeObraCents: custoMaoDeObra(dados.acabamentoMin, lerConfig(db).valorHoraCents)
+						})
 			})
 			.where(eq(schema.impressao.id, id))
 			.run();

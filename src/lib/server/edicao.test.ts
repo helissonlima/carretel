@@ -746,3 +746,52 @@ describe('excluirImpressao', () => {
 		expect(excluirImpressao(ctx.db, 99999).ok).toBe(false);
 	});
 });
+
+describe('editarImpressao e os custos de venda', () => {
+	it('mudar os minutos de acabamento refaz a mão de obra; ausentes não mexem', () => {
+		ctx.db.update(schema.config).set({ valorHoraCents: 6000 }).run();
+		const imp = registrarImpressao(ctx.db, {
+			nomeLivre: 'suporte',
+			impressoraId: ctx.impressoraId,
+			roloId: ctx.roloId,
+			inicioEm: 1_754_700_000_000,
+			duracaoS: 3600,
+			gramas: 50,
+			status: 'sucesso',
+			finalidade: 'outro',
+			origem: 'manual',
+			unidades: 2,
+			acabamentoMin: 10,
+			custoInsumosCents: 200
+		});
+		expect(imp.custoMaoDeObraCents).toBe(1000);
+		const base = {
+			nomeLivre: 'suporte',
+			impressoraId: ctx.impressoraId,
+			roloId: ctx.roloId,
+			inicioEm: 1_754_700_000_000,
+			duracaoS: 3600,
+			gramas: 50,
+			status: 'sucesso' as const,
+			finalidade: 'outro' as const
+		};
+		editarImpressao(ctx.db, imp.id, base, false);
+		expect(lerImpressao(imp.id)).toMatchObject({
+			unidades: 2,
+			acabamentoMin: 10,
+			custoInsumosCents: 200
+		});
+		editarImpressao(
+			ctx.db,
+			imp.id,
+			{ ...base, acabamentoMin: 30, unidades: 5, custoInsumosCents: 0 },
+			false
+		);
+		expect(lerImpressao(imp.id)).toMatchObject({
+			unidades: 5,
+			acabamentoMin: 30,
+			custoMaoDeObraCents: 3000,
+			custoInsumosCents: 0
+		});
+	});
+});

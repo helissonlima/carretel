@@ -106,6 +106,9 @@
 		paredes: '',
 		infillPct: '',
 		finalidade: 'outro',
+		unidades: '',
+		acabamentoMin: '',
+		insumos: '',
 		...untrack(() => form?.valores ?? {})
 	});
 	let resposta = $state<Resposta | null>(untrack(() => form ?? null));
@@ -130,6 +133,9 @@
 	);
 	const detalhesComErro = $derived(
 		['inicioEm', 'camadaMm', 'paredes', 'infillPct'].includes(resposta?.campo ?? '')
+	);
+	const vendaComErro = $derived(
+		['unidades', 'acabamentoMin', 'insumos'].includes(resposta?.campo ?? '')
 	);
 	// O que falta para o botão valer: dito por extenso, em vez de um botão cinza mudo.
 	const pendencia = $derived(
@@ -598,6 +604,48 @@
 								aria-invalid={resposta?.campo === 'infillPct' ? 'true' : undefined}
 								aria-describedby={resposta?.campo === 'infillPct' ? 'erro-infillPct' : undefined}
 							/>{@render erroDo('infillPct')}
+						</label>
+					</div>
+				</details>
+				<details class="cadastro-detalhes" open={vendaComErro}>
+					<summary>Venda: unidades, acabamento e insumos</summary>
+					<div class="registro__dupla">
+						<label>
+							Unidades na placa<input
+								type="number"
+								inputmode="numeric"
+								min="1"
+								name="unidades"
+								placeholder="1"
+								bind:value={valores.unidades}
+								aria-invalid={resposta?.campo === 'unidades' ? 'true' : undefined}
+								aria-describedby={resposta?.campo === 'unidades' ? 'erro-unidades' : undefined}
+							/>{@render erroDo('unidades')}<small>Quantas peças saíram desta impressão.</small>
+						</label>
+						<label>
+							Acabamento (min)<input
+								type="number"
+								inputmode="numeric"
+								min="0"
+								name="acabamentoMin"
+								placeholder="0"
+								bind:value={valores.acabamentoMin}
+								aria-invalid={resposta?.campo === 'acabamentoMin' ? 'true' : undefined}
+								aria-describedby={resposta?.campo === 'acabamentoMin'
+									? 'erro-acabamentoMin'
+									: undefined}
+							/>{@render erroDo('acabamentoMin')}<small>Lixar, pintar, montar.</small>
+						</label>
+						<label>
+							Insumos (R$)<input
+								type="text"
+								inputmode="decimal"
+								name="insumos"
+								placeholder="0,00"
+								bind:value={valores.insumos}
+								aria-invalid={resposta?.campo === 'insumos' ? 'true' : undefined}
+								aria-describedby={resposta?.campo === 'insumos' ? 'erro-insumos' : undefined}
+							/>{@render erroDo('insumos')}<small>Parafusos, ímãs, tinta, embalagem.</small>
 						</label>
 					</div>
 				</details>

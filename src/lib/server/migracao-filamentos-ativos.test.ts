@@ -37,10 +37,19 @@ it('upgrade da versão anterior preserva rolos, vínculos de impressão e custos
 			.prepare('SELECT * FROM rolo')
 			.get() as Record<string, unknown>;
 		expect(catalogo_item_id).toBeNull();
-		expect(roloDepois).toEqual(roloAntes);
-		expect(outras.map((t) => sqlite.prepare(`SELECT * FROM ${t} ORDER BY id`).all())).toEqual(
-			antes
+		// Só as colunas que existiam antes: migrações posteriores acrescentam
+		// colunas com padrão, e o que o teste garante é que nada antigo mudou.
+		const soAsAntigas = (linha: Record<string, unknown>, modelo: Record<string, unknown>) =>
+			Object.fromEntries(Object.keys(modelo).map((k) => [k, linha[k]]));
+		expect(soAsAntigas(roloDepois, roloAntes as Record<string, unknown>)).toEqual(roloAntes);
+		const depois = outras.map(
+			(t) => sqlite.prepare(`SELECT * FROM ${t} ORDER BY id`).all() as Record<string, unknown>[]
 		);
+		expect(
+			depois.map((linhas, n) =>
+				linhas.map((l, i) => soAsAntigas(l, (antes[n] as Record<string, unknown>[])[i] ?? l))
+			)
+		).toEqual(antes);
 		expect(sqlite.prepare('SELECT * FROM filamento_ativo').all()).toEqual([]);
 		expect(sqlite.pragma('foreign_key_check')).toEqual([]);
 		migrate(drizzle(sqlite), { migrationsFolder: './drizzle' });

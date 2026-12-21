@@ -47,6 +47,12 @@ O registro de bugs corrigidos e dos testes que os seguram fica em [`docs/regress
 
 O catálogo é opcional. Para baixar a base pela primeira vez, use `npm run catalogo` ou abra **Configuração → Catálogo de filamentos** no Carretel. Os dados gerados ficam na instalação. A base vem dos [perfis de filamento do Bambu Studio](https://github.com/bambulab/BambuStudio/tree/a803118282d8208361b4584b720af175dd1a9b4e/resources/profiles/BBL/filament), sob AGPL-3.0.
 
+## Preço de venda
+
+Cada impressão pode registrar quantas unidades saíram da placa, os minutos de acabamento (lixar, pintar, montar) e os insumos em reais (parafusos, ímãs, tinta, embalagem). Os minutos viram mão de obra pelo valor da hora definido em **Configurações → Preço de venda**, congelada no registro como as outras parcelas. O custo da impressão (o do painel) não muda; o custo da peça vendida é impressão + acabamento + insumos, dividido pelas unidades.
+
+No detalhe da impressão aparecem o preço mínimo (sem prejuízo depois das taxas) e o sugerido (com a margem). A taxa do marketplace e o imposto incidem sobre o preço, por isso entram no divisor: `sugerido = custo × (1 + margem) ÷ (1 − taxa − imposto)`. A conta está em [`src/lib/preco.ts`](src/lib/preco.ts).
+
 ## Modelos de impressora
 
 O cadastro de impressora oferece uma lista de modelos (Bambu Lab A1 mini, A1, A2L, P1P, P1S, X1C e Creality Ender-3 S1 Pro) com potência típica, vida útil e ficha técnica; "Outro modelo…" aceita qualquer nome. Os modelos ficam em [`src/lib/modelos-impressora.ts`](src/lib/modelos-impressora.ts). A foto de cada modelo é a oficial do fabricante, exibida direto do site dele (como as fotos do catálogo de filamentos); sem internet, ou para a P1P, que saiu de linha e não tem mais foto oficial, aparece a ilustração genérica. Para usar uma foto sua, coloque o arquivo em `static/midia/impressoras/<id>.webp` e acrescente o id em `FOTOS_DISPONIVEIS`: a foto local tem prioridade.

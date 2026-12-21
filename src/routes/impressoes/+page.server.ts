@@ -12,6 +12,8 @@ import {
 } from '$lib/server/repo';
 import {
 	campoDataHora,
+	campoInteiro,
+	campoPreco,
 	campoId,
 	campoIds,
 	campoNumericoPositivo,
@@ -224,7 +226,10 @@ export const actions: Actions = {
 			'camadaMm',
 			'paredes',
 			'infillPct',
-			'finalidade'
+			'finalidade',
+			'unidades',
+			'acabamentoMin',
+			'insumos'
 		]);
 		const recusar = (erro: string, campo: string) => fail(400, { erro, campo, valores: eco });
 
@@ -298,6 +303,15 @@ export const actions: Actions = {
 			return recusar('finalidade inválida', 'finalidade');
 		}
 
+		// Venda: quantas peças saíram da placa e o que a peça custa além da
+		// impressora. Em branco, uma unidade e nenhum custo extra.
+		const unidades = campoInteiro(form.get('unidades'), 1, 1, 'unidades');
+		if (!unidades.ok) return recusar(unidades.erro, 'unidades');
+		const acabamentoMin = campoInteiro(form.get('acabamentoMin'), 0, 0, 'acabamento');
+		if (!acabamentoMin.ok) return recusar(acabamentoMin.erro, 'acabamentoMin');
+		const insumos = campoPreco(form.get('insumos'), 'insumos');
+		if (!insumos.ok) return recusar(insumos.erro, 'insumos');
+
 		// Antes da escrita e sem `await` no meio. Duas impressões idênticas
 		// debitariam o rolo duas vezes e dobrariam o custo da peça no painel.
 		if (registrarEnvio(form.get(CAMPO_ENVIO)) === 'repetido') {
@@ -329,6 +343,9 @@ export const actions: Actions = {
 			paredes: paredes.valor || null,
 			infillPct: infillPct.valor || null,
 			finalidade: finalidadeBruta as (typeof FINALIDADES)[number],
+			unidades: unidades.valor,
+			acabamentoMin: acabamentoMin.valor,
+			custoInsumosCents: insumos.valor,
 			origem: 'manual'
 		});
 

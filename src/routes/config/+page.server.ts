@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db, schema } from '$lib/server/db';
 import { textoParaCentavosPositivo } from '$lib/dinheiro';
 import { lerConfig } from '$lib/server/repo';
+import { campoPercentual, campoPreco, ecoDoFormulario } from '$lib/server/formulario';
 import {
 	CAMINHO_CATALOGO,
 	estadoDoCatalogo,
@@ -93,6 +94,43 @@ export const actions: Actions = {
 		}
 
 		return { sucesso: true };
+	},
+
+	/**
+	 * Preço de venda: margem, taxa do marketplace, imposto e valor da hora de
+	 * acabamento. Form próprio, como o token, para um "Salvar custo" não gravar
+	 * campos que não estavam na tela. Valor da hora só vale para impressões
+	 * registradas DEPOIS (a mão de obra é congelada no registro).
+	 */
+	salvarVenda: async ({ request }) => {
+		const form = await request.formData();
+		const valores = ecoDoFormulario(form, ['margem', 'taxaVenda', 'imposto', 'valorHora']);
+		const recusar = (erro: string, campo: string) =>
+			fail(400, { erro, erroVenda: erro, campo, valores, formulario: 'venda' as const });
+
+		const margem = campoPercentual(form.get('margem'), 'margem', 1000);
+		if (!margem.ok) return recusar(margem.erro, 'margem');
+		const taxa = campoPercentual(form.get('taxaVenda'), 'taxa do marketplace', 100, true);
+		if (!taxa.ok) return recusar(taxa.erro, 'taxaVenda');
+		const imposto = campoPercentual(form.get('imposto'), 'imposto', 100, true);
+		if (!imposto.ok) return recusar(imposto.erro, 'imposto');
+		if (taxa.valor + imposto.valor >= 100) {
+			return recusar('taxa do marketplace e imposto somam 100% ou mais', 'imposto');
+		}
+		const valorHora = campoPreco(form.get('valorHora'), 'valor da hora');
+		if (!valorHora.ok) return recusar(valorHora.erro, 'valorHora');
+
+		lerConfig(db);
+		db.update(schema.config)
+			.set({
+				margemPct: margem.valor,
+				taxaVendaPct: taxa.valor,
+				impostoPct: imposto.valor,
+				valorHoraCents: valorHora.valor
+			})
+			.where(eq(schema.config.id, 1))
+			.run();
+		return { sucesso: true, formulario: 'venda' as const, avisoVenda: 'Preço de venda salvo.' };
 	},
 
 	/**

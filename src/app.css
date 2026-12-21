@@ -4724,3 +4724,74 @@ textarea:hover {
 .na-impressora__maquina {
 	mix-blend-mode: multiply;
 }
+
+/* ── Preço de venda (detalhe da impressão) ── */
+
+.crt-grupo {
+	display: grid;
+	gap: 10px;
+	padding: 0;
+	border: 0;
+}
+.crt-grupo > legend {
+	padding: 0;
+	margin-bottom: 4px;
+	font-size: 14px;
+	font-weight: 800;
+}
+.venda__titulo {
+	font-size: 17px;
+	font-weight: 800;
+}
+.venda__precos {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px 20px;
+}
+.venda__precos dt {
+	color: var(--tinta-2);
+	font-size: 13px;
+	font-weight: 700;
+}
+.venda__precos dd {
+	margin-top: 2px;
+	font-size: 19px;
+	font-weight: 800;
+}
+.venda__sugerido dd {
+	font-family: var(--voz-numero);
+	font-size: 30px;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+.venda__conta {
+	list-style: none;
+	display: grid;
+	padding: 0;
+}
+.venda__conta li {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 7px 0;
+	border-top: 1px solid var(--linha-suave);
+	color: var(--tinta-2);
+	font-size: 14px;
+}
+.venda__conta strong {
+	color: var(--tinta);
+	font-variant-numeric: tabular-nums;
+}
+.venda__conta-total {
+	color: var(--tinta);
+	font-weight: 800;
+}
+@media (max-width: 520px) {
+	.venda__precos {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.venda__sugerido {
+		grid-column: 1 / -1;
+	}
+}

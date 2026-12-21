@@ -273,3 +273,61 @@ describe('registrarImpressao abre o rolo lacrado', () => {
 		expect(rol.dataAbertura?.getTime()).toBe(aberto.getTime());
 	});
 });
+
+describe('custos de venda da impressão', () => {
+	const dados = (extra = {}) => ({
+		nomeLivre: 'chaveiro',
+		impressoraId: ctx.impressoraId,
+		roloId: ctx.roloId,
+		inicioEm: 1_754_700_000_000,
+		duracaoS: 3600,
+		gramas: 20,
+		status: 'sucesso' as const,
+		finalidade: 'outro' as const,
+		origem: 'manual' as const,
+		...extra
+	});
+
+	it('congela a mão de obra pelo valor da hora e grava unidades e insumos', () => {
+		ctx.db.update(schema.config).set({ valorHoraCents: 3000 }).run();
+		const imp = registrarImpressao(
+			ctx.db,
+			dados({ unidades: 6, acabamentoMin: 20, custoInsumosCents: 450 })
+		);
+		expect(imp).toMatchObject({
+			unidades: 6,
+			acabamentoMin: 20,
+			custoMaoDeObraCents: 1000,
+			custoInsumosCents: 450
+		});
+		// a mão de obra fica fora do custo da impressão
+		expect(imp.custoTotalCents).toBe(
+			imp.custoFilamentoCents +
+				imp.custoEnergiaCents +
+				imp.custoDepreciacaoCents +
+				imp.custoManutencaoCents
+		);
+	});
+
+	it('sem os campos, vale uma unidade e nenhum custo extra', () => {
+		const imp = registrarImpressao(ctx.db, dados());
+		expect(imp).toMatchObject({
+			unidades: 1,
+			acabamentoMin: 0,
+			custoMaoDeObraCents: 0,
+			custoInsumosCents: 0
+		});
+	});
+
+	it('mudar o valor da hora não reescreve a mão de obra já registrada', () => {
+		ctx.db.update(schema.config).set({ valorHoraCents: 3000 }).run();
+		const imp = registrarImpressao(ctx.db, dados({ acabamentoMin: 30 }));
+		ctx.db.update(schema.config).set({ valorHoraCents: 9000 }).run();
+		const lida = ctx.db
+			.select()
+			.from(schema.impressao)
+			.all()
+			.find((i) => i.id === imp.id)!;
+		expect(lida.custoMaoDeObraCents).toBe(1500);
+	});
+});

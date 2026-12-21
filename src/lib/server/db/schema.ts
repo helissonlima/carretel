@@ -26,7 +26,15 @@ export const config = sqliteTable('config', {
 	// Token da Cloud API da Bambu. Opaco, não é JWT, vale ~1 ano e não tem
 	// renovação programática — quando expira, o usuário cola outro.
 	tokenNuvem: text('token_nuvem'),
-	ultimaImportacaoEm: integer('ultima_importacao_em', { mode: 'timestamp_ms' })
+	ultimaImportacaoEm: integer('ultima_importacao_em', { mode: 'timestamp_ms' }),
+	// Preço de venda (ver `$lib/preco`). Percentuais em pontos (100 = 100%).
+	// Margem sobre o custo da peça; taxa do marketplace e imposto incidem sobre
+	// o PREÇO, por isso entram no divisor e não somados à margem.
+	margemPct: real('margem_pct').notNull().default(100),
+	taxaVendaPct: real('taxa_venda_pct').notNull().default(0),
+	impostoPct: real('imposto_pct').notNull().default(0),
+	// Quanto vale a hora de acabamento (lixar, pintar, montar), em centavos.
+	valorHoraCents: integer('valor_hora_cents').notNull().default(0)
 });
 
 export const impressora = sqliteTable('impressora', {
@@ -224,6 +232,14 @@ export const impressao = sqliteTable(
 		custoDepreciacaoCents: integer('custo_depreciacao_cents').notNull().default(0),
 		custoManutencaoCents: integer('custo_manutencao_cents').notNull().default(0),
 		custoTotalCents: integer('custo_total_cents').notNull().default(0),
+		// O que a peça custa ALÉM da impressora. Fica fora de `custoTotalCents`
+		// (que é o custo da impressão, o mesmo do painel) e entra no custo da
+		// peça vendida. A mão de obra é congelada como as outras parcelas: mudar
+		// o valor da hora hoje não reescreve a peça de março.
+		unidades: integer('unidades').notNull().default(1),
+		acabamentoMin: integer('acabamento_min').notNull().default(0),
+		custoMaoDeObraCents: integer('custo_mao_de_obra_cents').notNull().default(0),
+		custoInsumosCents: integer('custo_insumos_cents').notNull().default(0),
 		criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora)
 	},
 	(t) => [
