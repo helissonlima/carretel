@@ -67,7 +67,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	//
 	// Cada rolo carrega os PRÓPRIOS avisos e a posição em que está carregado: o
 	// aviso é mostrado no rolo, com a ação dele, e não numa lista à parte. A
-	// regra dos avisos é a mesma de sempre (`alertasDoRolo`, só rolo aberto);
+	// regra dos avisos é a mesma de /rolos (`alertasDoRolo`);
 	// `diasSemSecar` é o número que a regra de umidade usou, para a tela dizer
 	// há quanto tempo em vez de só "pode estar úmido".
 	const carregados = listarAtivos(db);
@@ -86,16 +86,15 @@ export const load: PageServerLoad = async ({ url }) => {
 				status: r.status,
 				pesoLiquidoInicialG: r.pesoLiquidoInicialG,
 				restanteG,
-				alertas:
-					r.status === 'aberto'
-						? alertasDoRolo({
-								restanteG,
-								pesoInicialG: r.pesoLiquidoInicialG,
-								dataAbertura: r.dataAbertura ? r.dataAbertura.getTime() : null,
-								dataUltimaSecagem: r.dataUltimaSecagem ? r.dataUltimaSecagem.getTime() : null,
-								agora: fimEm
-							}).map((a) => a.tipo)
-						: [],
+				// Lacrado também entra: `alertasDoRolo` só dispara umidade com data
+				// de abertura, mas "acabando" depende só do saldo.
+				alertas: alertasDoRolo({
+					restanteG,
+					pesoInicialG: r.pesoLiquidoInicialG,
+					dataAbertura: r.dataAbertura ? r.dataAbertura.getTime() : null,
+					dataUltimaSecagem: r.dataUltimaSecagem ? r.dataUltimaSecagem.getTime() : null,
+					agora: fimEm
+				}).map((a) => a.tipo),
 				diasSemSecar: referenciaDaSecagem
 					? Math.floor((fimEm - referenciaDaSecagem.getTime()) / 86_400_000)
 					: null,
@@ -105,21 +104,6 @@ export const load: PageServerLoad = async ({ url }) => {
 		})
 		.sort((a, b) => a.restanteG - b.restanteG);
 
-	const rolos = todosOsRolos.filter((r) => r.status === 'aberto');
-
-	const alertas = rolos.flatMap((r) => {
-		const saldo = estoqueDoRolo(db, r.id);
-		return alertasDoRolo({
-			restanteG: saldo.restanteG,
-			pesoInicialG: r.pesoLiquidoInicialG,
-			dataAbertura: r.dataAbertura ? r.dataAbertura.getTime() : null,
-			dataUltimaSecagem: r.dataUltimaSecagem ? r.dataUltimaSecagem.getTime() : null,
-			agora: fimEm
-			// O código vai junto porque "rolo #7" não diz nada na prateleira —
-			// `PLA-PRETO-01` está escrito no carretel.
-		}).map((a) => ({ ...a, roloId: r.id, codigo: r.codigo }));
-	});
-
 	// `config.rateioFalhas` era um interruptor morto: editável em /config,
 	// gravado, e lido por ninguém. É aqui que ele age.
 	const cfg = lerConfig(db);
@@ -128,7 +112,6 @@ export const load: PageServerLoad = async ({ url }) => {
 		dias,
 		resumo: resumoDoPeriodo(impressoes, inicioEm, fimEm, { rateioFalhas: cfg.rateioFalhas }),
 		recentes,
-		estoque,
-		alertas
+		estoque
 	};
 };

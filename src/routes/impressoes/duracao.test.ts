@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duracaoParaSegundos } from './duracao';
+import { duracaoEmSegundos, duracaoParaSegundos } from './duracao';
 
 describe('duracaoParaSegundos', () => {
 	it('converte horas decimais com "h"', () => {
@@ -76,5 +76,22 @@ describe('duracaoParaSegundos', () => {
 
 	it('rejeita número puro negativo, nunca produz negativo', () => {
 		expect(duracaoParaSegundos('-100')).toBe(0);
+	});
+});
+
+// Regressão 2026-12-20: "3h30" é como muita gente escreve duração no Brasil.
+describe('duracaoEmSegundos com horas e minutos', () => {
+	it.each([
+		['3h30', 3 * 3600 + 30 * 60],
+		['3h 30', 3 * 3600 + 30 * 60],
+		['3h30min', 3 * 3600 + 30 * 60],
+		['0h45m', 45 * 60],
+		['2h05', 2 * 3600 + 5 * 60]
+	])('"%s" vira %i segundos', (texto, esperado) => {
+		expect(duracaoEmSegundos(texto)).toBe(esperado);
+	});
+
+	it('recusa minutos fora de 0-59 também nesse formato', () => {
+		expect(duracaoEmSegundos('1h75')).toBeNull();
 	});
 });

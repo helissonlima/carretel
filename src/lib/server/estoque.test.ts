@@ -140,6 +140,19 @@ describe('alertasDoRolo', () => {
 		});
 		expect(a).toEqual([]);
 	});
+
+	// Regressão 2026-12-20: rolo nunca aberto (sem dataAbertura) e quase vazio
+	// não avisava "acabando". O saldo não depende de o rolo ter sido "aberto".
+	it('avisa "acabando" mesmo sem data de abertura, mas sem alerta de umidade', () => {
+		const a = alertasDoRolo({
+			restanteG: 40,
+			pesoInicialG: 1000,
+			dataAbertura: null,
+			dataUltimaSecagem: null,
+			agora: T0 + 400 * DIA
+		});
+		expect(a.map((x) => x.tipo)).toEqual(['acabando']);
+	});
 });
 
 describe('validarPesoAferido', () => {

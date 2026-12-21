@@ -237,3 +237,35 @@ describe('aplicarFinalidadeEmLote', () => {
 		expect(a.id).toBeGreaterThan(0);
 	});
 });
+
+// Regressão 2026-12-20: registrar impressão deixava o rolo "fechado" (lacrado),
+// e o painel só calculava alertas de rolos abertos — um rolo gasto sem ter
+// sido pesado nunca avisava que estava acabando.
+describe('registrarImpressao abre o rolo lacrado', () => {
+	const dados = () => ({
+		nomeLivre: 'peça',
+		impressoraId: ctx.impressoraId,
+		roloId: ctx.roloId,
+		inicioEm: 1_754_700_000_000,
+		duracaoS: 3600,
+		gramas: 50,
+		status: 'sucesso' as const,
+		finalidade: 'outro' as const,
+		origem: 'manual' as const
+	});
+
+	it('marca o rolo como aberto, com a data de início da impressão', () => {
+		registrarImpressao(ctx.db, dados());
+		const rol = ctx.db.select().from(schema.rolo).all()[0];
+		expect(rol.status).toBe('aberto');
+		expect(rol.dataAbertura?.getTime()).toBe(1_754_700_000_000);
+	});
+
+	it('não mexe na data de abertura de um rolo já aberto', () => {
+		const aberto = new Date(1_700_000_000_000);
+		ctx.db.update(schema.rolo).set({ status: 'aberto', dataAbertura: aberto }).run();
+		registrarImpressao(ctx.db, dados());
+		const rol = ctx.db.select().from(schema.rolo).all()[0];
+		expect(rol.dataAbertura?.getTime()).toBe(aberto.getTime());
+	});
+});

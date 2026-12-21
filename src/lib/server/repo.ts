@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, max, ne, sum } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, max, ne, sql, sum } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { proximoCodigo, type TipoDoRolo } from '$lib/codigo';
 import type { Finalidade } from '$lib/finalidade';
@@ -220,16 +220,35 @@ export function registrarImpressao(db: Db, dados: DadosImpressao) {
 	// action, e um id inexistente aqui é erro de programação, não de usuário.
 	if (!custo) throw new Error(`impressora ${dados.impressoraId} ou rolo ${dados.roloId} não existe`);
 
-	return db
-		.insert(schema.impressao)
-		.values({
-			...dados,
-			inicioEm: new Date(dados.inicioEm),
-			fimEm: dados.fimEm ? new Date(dados.fimEm) : null,
-			...custo
-		})
-		.returning()
-		.get();
+	return db.transaction(
+		(tx) => {
+			const registro = tx
+				.insert(schema.impressao)
+				.values({
+					...dados,
+					inicioEm: new Date(dados.inicioEm),
+					fimEm: dados.fimEm ? new Date(dados.fimEm) : null,
+					...custo
+				})
+				.returning()
+				.get();
+			abrirSeLacrado(tx, dados.roloId, new Date(dados.inicioEm));
+			return registro;
+		},
+		{ behavior: 'immediate' }
+	);
+}
+
+/**
+ * Filamento que saiu do rolo prova que o rolo foi aberto. Sem isso o rolo
+ * gasto continuava "lacrado", fora dos alertas do painel. A data de abertura
+ * existente nunca é sobrescrita: ela é a referência do alerta de umidade.
+ */
+export function abrirSeLacrado(db: Db, roloId: number, quando: Date): void {
+	db.update(schema.rolo)
+		.set({ status: 'aberto', dataAbertura: sql`coalesce(${schema.rolo.dataAbertura}, ${quando.getTime()})` })
+		.where(and(eq(schema.rolo.id, roloId), eq(schema.rolo.status, 'fechado')))
+		.run();
 }
 
 /**

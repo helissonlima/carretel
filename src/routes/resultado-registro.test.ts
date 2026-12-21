@@ -180,4 +180,34 @@ describe('resultado do registro de impressão', () => {
 		expect(r.status).toBe(400);
 		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
 	});
+
+	// Regressão 2026-12-20: o registro convertia duração malformada em 0 sem
+	// avisar e congelava energia e máquina em R$ 0; status e finalidade
+	// entravam no banco sem conferir a lista.
+	it.each(['1:75', 'abc', '1:2:3'])('recusa duração malformada "%s" em vez de gravar zero', async (duracao) => {
+		const r = (await criar({ duracao })) as Retorno & { data?: { campo?: string } };
+		expect(r.status).toBe(400);
+		expect(r.data?.campo).toBe('duracao');
+		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
+	});
+
+	it('aceita duração no formato "3h30"', async () => {
+		const r = await criar({ duracao: '3h30' });
+		expect(r.registro).toMatchObject({ duracaoS: 3 * 3600 + 30 * 60 });
+	});
+
+	it('duração em branco continua valendo zero', async () => {
+		const r = await criar({ duracao: '' });
+		expect(r.registro).toMatchObject({ duracaoS: 0 });
+	});
+
+	it.each([
+		['status', 'xyz'],
+		['finalidade', 'qualquer']
+	])('recusa %s fora da lista', async (campo, valor) => {
+		const r = (await criar({ [campo]: valor })) as Retorno & { data?: { campo?: string } };
+		expect(r.status).toBe(400);
+		expect(r.data?.campo).toBe(campo);
+		expect(db.select().from(schema.impressao).all()).toHaveLength(2);
+	});
 });

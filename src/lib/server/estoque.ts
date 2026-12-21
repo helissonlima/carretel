@@ -276,13 +276,15 @@ export interface Alerta {
 export function alertasDoRolo(p: EntradaAlerta): Alerta[] {
 	const alertas: Alerta[] = [];
 
-	// Rolo lacrado não tem o que alertar.
-	if (p.dataAbertura === null) return alertas;
-
+	// "Acabando" depende só do saldo: um rolo gasto sem nunca ter sido marcado
+	// como aberto (nem pesado) continua acabando.
 	const percentual = p.pesoInicialG > 0 ? p.restanteG / p.pesoInicialG : 0;
 	if (percentual <= LIMITE_PERCENTUAL || p.restanteG <= LIMITE_GRAMAS) {
 		alertas.push({ tipo: 'acabando', gravidade: 'aviso' });
 	}
+
+	// Umidade só conta a partir da abertura: rolo lacrado não pega ar.
+	if (p.dataAbertura === null) return alertas;
 
 	// PLA e principalmente PETG absorvem umidade do ar e passam a imprimir
 	// mal — sintoma que costuma ser confundido com defeito da máquina.

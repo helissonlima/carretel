@@ -6,6 +6,7 @@
  * - hh:mm: "3:36", "0:45". Minutos precisam estar em 0-59 e só pode haver um
  *   ":" — "1:75" e "1:2:3" são rejeitados (viram 0) em vez de interpretados
  *   em silêncio, porque são erro de digitação plausível, não duração real.
+ * - Horas e minutos com "h": "3h30", "3h 30", "3h30min" (minutos em 0-59).
  * - Número puro, interpretado como minutos: "215".
  *
  * Vírgula é aceita como separador decimal, equivalente ao ponto — decisão
@@ -43,6 +44,15 @@ export function duracaoEmSegundos(textoBruto: string): number | null {
 	if (!bruto) return null;
 
 	const texto = bruto.replace(',', '.');
+
+	// "3h30", "3h 30", "3h30min", "0h45m": horas inteiras seguidas de minutos.
+	const horasEMinutos = /^(\d+)\s*h\s*(\d{1,2})\s*(?:min|m)?$/i.exec(texto);
+	if (horasEMinutos) {
+		const horas = Number(horasEMinutos[1]);
+		const minutos = Number(horasEMinutos[2]);
+		if (minutos >= 60) return null;
+		return horas * 3600 + minutos * 60;
+	}
 
 	if (/h$/i.test(texto)) {
 		const horas = Number(texto.slice(0, -1).trim());

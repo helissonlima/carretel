@@ -4,7 +4,7 @@ import { and, desc, eq, gte, type SQL } from 'drizzle-orm';
 import { db, schema } from '$lib/server/db';
 import { CAMPO_ENVIO, novoEnvio, registrarEnvio } from '$lib/server/envio';
 import { resolverImagem } from '$lib/server/imagens';
-import { normalizarFinalidade } from '$lib/finalidade';
+import { FINALIDADES, normalizarFinalidade } from '$lib/finalidade';
 import {
 	aplicarFinalidadeEmLote,
 	registrarImpressao,
@@ -24,7 +24,9 @@ import {
 	VALIDADE_VISUALIZACAO_S,
 	escolherVisualizacao
 } from '$lib/visualizacao';
-import { duracaoParaSegundos } from './duracao';
+import { duracaoEmSegundos } from './duracao';
+
+const STATUS_IMPRESSAO = ['sucesso', 'falha', 'cancelada'] as const;
 import type { PageServerLoad } from './$types';
 // Estas actions são compartilhadas com a rota dedicada de cadastro e só leem request.
 import type { Actions } from '@sveltejs/kit';
@@ -264,6 +266,26 @@ export const actions: Actions = {
 		const infillPct = campoNumericoPositivo(form.get('infillPct'), 0, 'infill');
 		if (!infillPct.ok) return recusar(infillPct.erro, 'infillPct');
 
+		// Em branco a duração vale 0 (dado que se completa depois). Texto que o
+		// parser não entende NÃO pode virar 0 em silêncio: zeraria energia e
+		// máquina e congelaria esse custo.
+		const duracaoTexto = String(form.get('duracao') ?? '').trim();
+		const duracaoS = duracaoTexto ? duracaoEmSegundos(duracaoTexto) : 0;
+		if (duracaoS === null) {
+			return recusar('duração inválida; use 1:30 · 3h30 · 3,5h · 90 (minutos)', 'duracao');
+		}
+
+		// O formulário sempre manda os dois; ausente usa o padrão da tela, e um
+		// valor fora da lista é recusado em vez de gravado.
+		const statusBruto = String(form.get('status') ?? '').trim() || 'sucesso';
+		if (!(STATUS_IMPRESSAO as readonly string[]).includes(statusBruto)) {
+			return recusar('resultado inválido', 'status');
+		}
+		const finalidadeBruta = String(form.get('finalidade') ?? '').trim() || 'outro';
+		if (!(FINALIDADES as readonly string[]).includes(finalidadeBruta)) {
+			return recusar('finalidade inválida', 'finalidade');
+		}
+
 		// Antes da escrita e sem `await` no meio. Duas impressões idênticas
 		// debitariam o rolo duas vezes e dobrariam o custo da peça no painel.
 		if (registrarEnvio(form.get(CAMPO_ENVIO)) === 'repetido') {
@@ -291,19 +313,14 @@ export const actions: Actions = {
 			impressoraId,
 			roloId,
 			inicioEm: inicioEm.valor,
-			duracaoS: duracaoParaSegundos(String(form.get('duracao') ?? '')),
+			duracaoS,
 			gramas: gramas.valor,
-			status: String(form.get('status') ?? 'sucesso') as 'sucesso' | 'falha' | 'cancelada',
+			status: statusBruto as (typeof STATUS_IMPRESSAO)[number],
 			motivoFalha: String(form.get('motivoFalha') ?? '').trim() || null,
 			camadaMm: camadaMm.valor || null,
 			paredes: paredes.valor || null,
 			infillPct: infillPct.valor || null,
-			finalidade: String(form.get('finalidade') ?? 'outro') as
-				| 'estudio'
-				| 'homelab'
-				| 'conteudo'
-				| 'pessoal'
-				| 'outro',
+			finalidade: finalidadeBruta as (typeof FINALIDADES)[number],
 			origem: 'manual'
 		});
 
