@@ -10,7 +10,6 @@ Com Git e Node.js 22 instalados, execute no terminal:
 git clone https://github.com/viktorkav/carretel.git
 cd carretel
 npm ci
-npm run db:migrate
 npm run dev -- --host 127.0.0.1
 ```
 
@@ -23,15 +22,34 @@ O Carretel foi feito para uso local e guarda os dados em `dev.sqlite` e as image
 ```sh
 npm run check
 npm test
+npm run format:check
 npm run build
 HOST=127.0.0.1 PORT=5173 node build
 ```
 
-Rode `npm run db:migrate` ao atualizar para uma versão com novas migrações. `DATABASE_PATH` e `UPLOADS_PATH` permitem escolher outros caminhos para o banco e os arquivos enviados.
+O banco é migrado sozinho quando o servidor sobe, a partir da pasta `drizzle/` (copie-a junto com o `build/` numa instalação de produção). `npm run db:migrate` continua disponível para migrar sem subir o servidor.
+
+Variáveis de ambiente:
+
+| Variável          | Para quê                               | Padrão                                                          |
+| ----------------- | -------------------------------------- | --------------------------------------------------------------- |
+| `DATABASE_PATH`   | Arquivo do banco SQLite                | `dev.sqlite`                                                    |
+| `UPLOADS_PATH`    | Capas baixadas da nuvem                | `uploads`                                                       |
+| `CATALOGO_PATH`   | Catálogo de filamentos gerado          | `catalogo-bambu.json`                                           |
+| `MIGRATIONS_PATH` | Pasta das migrações                    | `drizzle`                                                       |
+| `TZ`              | Fuso usado para ler as datas digitadas | o do sistema; num processo em UTC sem `TZ`, `America/Sao_Paulo` |
+
+O Carretel não tem login e foi feito para rede privada. Formulários enviados por outro site são recusados (`src/hooks.server.ts`), e o acesso pelo IP, pelo nome da máquina ou pelo tailnet continua funcionando.
+
+O registro de bugs corrigidos e dos testes que os seguram fica em [`docs/regressoes.md`](docs/regressoes.md).
 
 ## Catálogo de filamentos
 
 O catálogo é opcional. Para baixar a base pela primeira vez, use `npm run catalogo` ou abra **Configuração → Catálogo de filamentos** no Carretel. Os dados gerados ficam na instalação. A base vem dos [perfis de filamento do Bambu Studio](https://github.com/bambulab/BambuStudio/tree/a803118282d8208361b4584b720af175dd1a9b4e/resources/profiles/BBL/filament), sob AGPL-3.0.
+
+## Modelos de impressora
+
+O cadastro de impressora oferece uma lista de modelos (Bambu Lab A1 mini, A1, A2L, P1P, P1S, X1C e Creality Ender-3 S1 Pro) com potência típica, vida útil e ficha técnica; "Outro modelo…" aceita qualquer nome. Os modelos ficam em [`src/lib/modelos-impressora.ts`](src/lib/modelos-impressora.ts). Para mostrar a foto de um modelo, coloque o arquivo em `static/midia/impressoras/<id>.webp` e acrescente o id em `FOTOS_DISPONIVEIS`; sem foto, aparece a ilustração genérica.
 
 As fontes Manrope e Unbounded têm seus avisos SIL OFL em [`static/fontes`](static/fontes/). As ilustrações de rolos e impressora desta versão foram geradas com a Higgsfield.
 
