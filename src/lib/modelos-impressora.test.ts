@@ -139,9 +139,12 @@ describe('fotoDaImpressora', () => {
 		}
 	});
 
-	it('modelos fora de linha sem foto oficial caem na genérica', () => {
+	it('a P1P, sem foto oficial, cai na genérica', () => {
 		expect(fotoDaImpressora('P1P')).toBe(FOTO_GENERICA);
-		expect(fotoDaImpressora('Ender-3 S1 Pro')).toBe(FOTO_GENERICA);
+	});
+
+	it('a Ender-3 S1 Pro usa a foto da página oficial da Creality', () => {
+		expect(fotoDaImpressora('Ender-3 S1 Pro')).toMatch(/^https:\/\/cdn\.creality\.com\//);
 	});
 
 	it('foto oficial é sempre https', () => {

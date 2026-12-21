@@ -77,10 +77,11 @@ export const FOTOS_DISPONIVEIS: readonly string[] = [];
 const foto = (id: string) => `/midia/impressoras/${id}.webp`;
 
 /**
- * Fotos de produto do site oficial da Bambu Lab (as do menu de produtos de
- * bambulab.com), conferidas em 20/12/2026. A P1P saiu de linha e a página dela
- * hoje mostra a P1S; a Creality tirou a Ender-3 S1 Pro de linha e não publica
- * mais foto dela. Essas duas ficam com a genérica, ou com a foto local.
+ * Fotos de produto dos sites oficiais, conferidas em 20/12/2026: as da Bambu
+ * Lab vêm do menu de produtos de bambulab.com; a da Ender-3 S1 Pro vem da
+ * página dela em creality.com (o modelo saiu de linha, mas a página e a foto
+ * continuam no ar). A P1P saiu de linha e a página dela hoje mostra a P1S, então
+ * fica com a genérica, ou com a foto local.
  */
 const fotoBambu = (arquivo: string) => `https://portal.bblmw.com/nav/product/${arquivo}`;
 
@@ -183,7 +184,8 @@ export const MODELOS_IMPRESSORA: readonly ModeloImpressora[] = [
 		mesaMaxC: 110,
 		camaraFechada: false,
 		foto: foto('creality-ender-3-s1-pro'),
-		fotoOficial: null
+		fotoOficial:
+			'https://cdn.creality.com/product-detial/us/creality-ender-3-s1-pro-fdm-3d-printer/48ea6b1fe03f8ff09b655f273ef8a498_1080x.jpg'
 	}
 ];
 

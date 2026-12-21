@@ -49,7 +49,7 @@ O catálogo é opcional. Para baixar a base pela primeira vez, use `npm run cata
 
 ## Modelos de impressora
 
-O cadastro de impressora oferece uma lista de modelos (Bambu Lab A1 mini, A1, A2L, P1P, P1S, X1C e Creality Ender-3 S1 Pro) com potência típica, vida útil e ficha técnica; "Outro modelo…" aceita qualquer nome. Os modelos ficam em [`src/lib/modelos-impressora.ts`](src/lib/modelos-impressora.ts). A foto de cada modelo é a oficial do fabricante, exibida direto do site dele (como as fotos do catálogo de filamentos); sem internet, ou para os modelos fora de linha sem foto oficial (P1P e Ender-3 S1 Pro), aparece a ilustração genérica. Para usar uma foto sua, coloque o arquivo em `static/midia/impressoras/<id>.webp` e acrescente o id em `FOTOS_DISPONIVEIS`: a foto local tem prioridade.
+O cadastro de impressora oferece uma lista de modelos (Bambu Lab A1 mini, A1, A2L, P1P, P1S, X1C e Creality Ender-3 S1 Pro) com potência típica, vida útil e ficha técnica; "Outro modelo…" aceita qualquer nome. Os modelos ficam em [`src/lib/modelos-impressora.ts`](src/lib/modelos-impressora.ts). A foto de cada modelo é a oficial do fabricante, exibida direto do site dele (como as fotos do catálogo de filamentos); sem internet, ou para a P1P, que saiu de linha e não tem mais foto oficial, aparece a ilustração genérica. Para usar uma foto sua, coloque o arquivo em `static/midia/impressoras/<id>.webp` e acrescente o id em `FOTOS_DISPONIVEIS`: a foto local tem prioridade.
 
 As fontes Manrope e Unbounded têm seus avisos SIL OFL em [`static/fontes`](static/fontes/). As ilustrações de rolos e impressora desta versão foram geradas com a Higgsfield.
 

@@ -4715,3 +4715,12 @@ textarea:hover {
 	border-radius: 999px;
 	background: var(--tinta-2);
 }
+
+/* Fotos de impressora: a de fundo branco (fabricante) se funde ao vidro em vez
+   de virar um quadrado branco; as de fundo transparente não mudam. */
+.maquina__figura,
+.maquina-mini__foto,
+.ficha-modelo__foto,
+.na-impressora__maquina {
+	mix-blend-mode: multiply;
+}
