@@ -3,7 +3,6 @@ import { db, schema } from '$lib/server/db';
 import { saldoEParcelasDoRolo } from '$lib/server/repo';
 import { descreverBase } from '$lib/previa-saldo';
 import { dataHora } from '$lib/formato';
-import { itensDaBiblioteca } from '$lib/server/catalogo-arquivo';
 import { novoEnvio } from '$lib/server/envio';
 import { actions as acoesImpressoes } from '../+page.server';
 import type { PageServerLoad } from './$types';
@@ -14,7 +13,7 @@ export const load: PageServerLoad = () => {
  // cai depois da última pesagem.
  const agoraEm = Date.now();
  return {
-  carregados: listarAtivos(db), envio: novoEnvio(), envioFilamento: novoEnvio(), itens: itensDaBiblioteca(),
+  carregados: listarAtivos(db), envio: novoEnvio(), envioFilamento: novoEnvio(),
   impressoras: db.select().from(schema.impressora).all(),
   rolos: db.select().from(schema.rolo).all().filter(r => r.status !== 'vazio' && r.status !== 'descartado')
    .map(r => {

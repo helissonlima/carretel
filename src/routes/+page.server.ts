@@ -21,7 +21,23 @@ export const load: PageServerLoad = async ({ url }) => {
 	const fimEm = Date.now();
 	const inicioEm = fimEm - dias * 86_400_000;
 
-	const todas = db.select().from(schema.impressao).all();
+	// Só as colunas que o resumo e a lista usam: a tabela tem ~30 colunas e o
+	// painel lê todas as linhas a cada visita.
+	const todas = db
+		.select({
+			id: schema.impressao.id,
+			nomeLivre: schema.impressao.nomeLivre,
+			roloId: schema.impressao.roloId,
+			inicioEm: schema.impressao.inicioEm,
+			gramas: schema.impressao.gramas,
+			duracaoS: schema.impressao.duracaoS,
+			status: schema.impressao.status,
+			custoTotalCents: schema.impressao.custoTotalCents,
+			finalidade: schema.impressao.finalidade,
+			imagemPath: schema.impressao.imagemPath
+		})
+		.from(schema.impressao)
+		.all();
 
 	const impressoes = todas.map((i) => ({
 		inicioEm: i.inicioEm.getTime(),

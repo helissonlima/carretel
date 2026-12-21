@@ -19,7 +19,7 @@
  type Saldo = { roloId: number; codigo: string; marca: string; material: string; cor: string; corHex: string | null; pesoLiquidoInicialG: number; antesG: number; depoisG: number; entrouNoSaldo?: boolean; inicioEm?: number; pesagemEm?: number | null };
  type Resposta = { erro?: string; campo?: string; valores?: Record<string, string>; sucesso?: boolean; aviso?: string; registro?: Registro; saldo?: Saldo | null };
  let { data, form }: { data: {
-  envio: string; envioFilamento: string; itens: ItemCatalogo[];
+  envio: string; envioFilamento: string;
   carregados: {impressoraId:number;roloId:number;posicao:number}[];
   impressoras: { id: number; nome: string }[];
   rolos: { id: number; codigo: string; marca: string; material: string; cor: string; corHex: string | null; restanteG: number; precoPagoCents: number; pesoLiquidoInicialG: number; previa: BaseDaPrevia; pesagemTexto: string | null }[];
@@ -92,7 +92,14 @@
   if (!resposta?.erro || !(alvo instanceof HTMLElement)) return;
   if (!resposta.campo || alvo.getAttribute('name') === resposta.campo) resposta = null;
  }
- async function abrirCadastro() { aberto = true; await tick(); dialogo.showModal(); }
+ // A biblioteca só desce quando o cadastro abre (ver /catalogo/itens). Falhou,
+ // o cadastro abre mesmo assim, com o formulário manual.
+ let itens = $state<ItemCatalogo[] | null>(null);
+ async function carregarItens() {
+  if (itens) return;
+  try { const r = await fetch('/catalogo/itens'); itens = r.ok ? await r.json() : []; } catch { itens = []; }
+ }
+ async function abrirCadastro() { aberto = true; await tick(); dialogo.showModal(); await carregarItens(); }
  async function cadastrado(id: number) { await invalidateAll(); valores.roloId = String(id); dialogo.close(); }
  // A recusa é dita uma vez. Quando o campo recusado está na tela com a
  // mensagem ao lado, é lá que ela fica — e a do topo do formulário sai. Só
@@ -302,5 +309,5 @@
 
 <dialog class="cadastro-dialogo" bind:this={dialogo} onclose={() => aberto = false} aria-labelledby="titulo-dialogo-filamento">
  <header><h2 id="titulo-dialogo-filamento">Novo filamento</h2><button type="button" class="acao acao--icone acao--fantasma" aria-label="Fechar" onclick={() => dialogo.close()}><Icone nome="fechar" /></button></header>
- {#if aberto}<CadastroFilamento itens={data.itens} envio={data.envioFilamento} aoCadastrar={cadastrado} />{/if}
+ {#if aberto}{#if itens}<CadastroFilamento {itens} envio={data.envioFilamento} aoCadastrar={cadastrado} />{:else}<p class="crt-dica" role="status">Carregando a biblioteca de filamentos…</p>{/if}{/if}
 </dialog>
