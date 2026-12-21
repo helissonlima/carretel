@@ -11,6 +11,14 @@ import {
 	horasAcumuladas
 } from '$lib/server/repo';
 import {
+	excluirManutencao,
+	lerManutencao,
+	listarManutencoes,
+	registrarManutencao,
+	resumoDasManutencoes
+} from '$lib/server/manutencao';
+import {
+	campoDataHora,
 	campoId,
 	campoNumericoObrigatorio,
 	campoNumericoPositivo,
@@ -47,9 +55,15 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	const idEditar = idDaQuery(url.searchParams.get('editar'));
 	const idExcluir = idDaQuery(url.searchParams.get('excluir'));
+	const idManutencao = idDaQuery(url.searchParams.get('manutencao'));
+	const idExcluirManutencao = idDaQuery(url.searchParams.get('excluirManutencao'));
 
 	const editando = idEditar ? (impressoras.find((i) => i.id === idEditar) ?? null) : null;
 	const excluindo = idExcluir ? (impressoras.find((i) => i.id === idExcluir) ?? null) : null;
+	const daManutencao = idManutencao
+		? (impressoras.find((i) => i.id === idManutencao) ?? null)
+		: null;
+	const resumos = resumoDasManutencoes(db);
 
 	// O que está em cada máquina agora: os mesmos vínculos que a tela de
 	// Filamentos mostra, com o que se precisa para desenhar o rolo (cor do
@@ -84,13 +98,32 @@ export const load: PageServerLoad = async ({ url }) => {
 		impressoras: impressoras.map((i) => ({
 			...i,
 			horas: horasAcumuladas(db, i.id),
-			carregados: carregados.filter((c) => c.impressoraId === i.id)
+			carregados: carregados.filter((c) => c.impressoraId === i.id),
+			manutencoes: resumos.get(i.id) ?? { quantidade: 0, totalCents: 0 }
 		})),
 		editando: editando
 			? { ...editando, impressoes: contarImpressoesDaImpressora(db, editando.id) }
 			: null,
 		excluindo: excluindo
 			? { ...excluindo, dependentes: dependentesDaImpressora(db, excluindo.id) }
+			: null,
+		// A folha de manutenção (`?manutencao=3`), com o passo de confirmação de
+		// uma exclusão (`&excluirManutencao=7`) servido pelo mesmo endereço.
+		manutencao: daManutencao
+			? {
+					impressoraId: daManutencao.id,
+					nome: daManutencao.nome,
+					horas: horasAcumuladas(db, daManutencao.id),
+					lista: listarManutencoes(db, daManutencao.id).map((m) => ({
+						...m,
+						dataEm: m.dataEm.getTime()
+					})),
+					excluindoId:
+						idExcluirManutencao &&
+						lerManutencao(db, idExcluirManutencao)?.impressoraId === daManutencao.id
+							? idExcluirManutencao
+							: null
+				}
 			: null
 	};
 };
@@ -258,5 +291,58 @@ export const actions: Actions = {
 		// Redireciona para tirar `?excluir=` da barra: sem isso a tela de
 		// confirmação de um registro que não existe mais continuaria montada.
 		redirect(303, '/impressoras');
+	},
+
+	/**
+	 * Registra uma manutenção. O endereço da action leva `manutencao=<id>`, então
+	 * sem JavaScript a página volta com a folha aberta; um erro volta com o que
+	 * foi digitado e o campo marcado. `manutencaoDe` diz à tela que o erro é
+	 * desta folha, e não do cadastro (os dois têm campos em comum).
+	 */
+	registrarManutencao: async ({ request }) => {
+		const form = await request.formData();
+		const id = campoId(form.get('id'), 'impressora inválida');
+		if (!id.ok) return fail(400, { erro: id.erro });
+
+		const eco = ecoDoFormulario(form, ['tipo', 'descricao', 'custo', 'dataEm']);
+		const recusar = (erro: string, campo?: string) =>
+			fail(400, { erro, campo, manutencaoDe: id.valor, valores: eco });
+
+		// Custo é obrigatório e maior que zero: manutenção de graça não muda
+		// conta nenhuma, e "0,00" aqui seria um registro sem efeito.
+		const textoCusto = String(form.get('custo') ?? '').trim();
+		if (!textoCusto) return recusar('informe o custo, por exemplo 25,00', 'custo');
+		const custo = campoPrecoObrigatorio(textoCusto, 'custo');
+		if (!custo.ok) return recusar('custo inválido; use algo como 25,00', 'custo');
+		if (custo.valor <= 0) return recusar('custo deve ser maior que zero', 'custo');
+
+		const data = campoDataHora(form.get('dataEm'), Date.now());
+		if (!data.ok) return recusar('data inválida', 'dataEm');
+
+		const r = registrarManutencao(db, {
+			impressoraId: id.valor,
+			tipo: String(form.get('tipo') ?? ''),
+			descricao: String(form.get('descricao') ?? ''),
+			custoCents: custo.valor,
+			dataEm: data.valor
+		});
+		if (!r.ok) return recusar(r.erro, r.campo);
+
+		return { manutencaoRegistrada: true };
+	},
+
+	excluirManutencao: async ({ request }) => {
+		const form = await request.formData();
+		const id = campoId(form.get('id'), 'manutenção inválida');
+		if (!id.ok) return fail(400, { erro: id.erro });
+
+		// Mesma regra das outras exclusões: sem atravessar a confirmação, não apaga.
+		if (form.get('confirmar') !== '1') return fail(400, { erro: 'exclusão não confirmada' });
+
+		const r = excluirManutencao(db, id.valor);
+		if (!r.ok) return fail(400, { erro: r.erro });
+
+		// Volta à folha da máquina, sem o passo de confirmação na barra.
+		redirect(303, `/impressoras?manutencao=${r.impressoraId}`);
 	}
 };

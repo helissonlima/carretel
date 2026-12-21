@@ -7,7 +7,8 @@
 	import Icone from '$lib/componentes/Icone.svelte';
 	import { centavosParaTexto } from '$lib/dinheiro';
 	import { erroDeCampo } from '$lib/erro-campo';
-	import { comUnidade, frase, reais } from '$lib/formato';
+	import { comUnidade, dataHora, frase, reais } from '$lib/formato';
+	import { ROTULO_MANUTENCAO, TIPOS_MANUTENCAO } from '$lib/manutencao';
 	import {
 		MODELOS_IMPRESSORA,
 		POTENCIA_PADRAO_W,
@@ -22,16 +23,19 @@
 
 	let { data, form } = $props();
 
-	// O erro amarrado ao campo, e o que foi digitado. Os dois formulários desta
-	// tela têm os MESMOS nomes de campo, então o erro só marca o formulário de
-	// onde veio — quem diz é o `editandoId` da action.
+	// O erro amarrado ao campo, e o que foi digitado. Os formulários desta tela
+	// têm nomes de campo em comum, então o erro só marca o formulário de onde
+	// veio — quem diz é o `editandoId` (edição) ou o `manutencaoDe` (manutenção).
 	const erro = $derived(erroDeCampo(form) ?? undefined);
 	const digitado = $derived((form?.valores ?? {}) as Record<string, string>);
-	const dono = $derived(form as unknown as { editandoId?: number } | null);
+	const dono = $derived(form as unknown as { editandoId?: number; manutencaoDe?: number } | null);
+	const doCadastro = $derived(!dono?.editandoId && !dono?.manutencaoDe);
 	const erroDaEdicao = $derived(dono?.editandoId ? erro : undefined);
-	const erroDoCadastro = $derived(dono?.editandoId ? undefined : erro);
+	const erroDoCadastro = $derived(doCadastro ? erro : undefined);
 	const digitadoDaEdicao = $derived(dono?.editandoId ? digitado : {});
-	const digitadoDoCadastro = $derived(dono?.editandoId ? {} : digitado);
+	const digitadoDoCadastro = $derived(doCadastro ? digitado : {});
+	const erroDaManutencao = $derived(dono?.manutencaoDe ? erro : undefined);
+	const digitadoDaManutencao = $derived(dono?.manutencaoDe ? digitado : {});
 
 	// As horas de todas as máquinas, somadas das MESMAS horas que cada uma mostra.
 	const horasDaBancada = $derived(data.impressoras.reduce((soma, i) => soma + i.horas, 0));
@@ -49,6 +53,17 @@
 	const acabouDeSalvar = $derived(form?.sucesso === true && typeof form.recalculadas === 'number');
 	const editando = $derived(acabouDeSalvar ? null : data.editando);
 	const excluindo = $derived(data.excluindo);
+	const manutencao = $derived(data.manutencao);
+	const excluindoManutencao = $derived(
+		manutencao?.lista.find((m) => m.id === manutencao.excluindoId) ?? null
+	);
+	const totalDaManutencao = $derived(
+		manutencao ? manutencao.lista.reduce((soma, m) => soma + m.custoCents, 0) : 0
+	);
+	const resumoManutencao = (quantidade: number, totalCents: number) =>
+		quantidade === 0
+			? 'Nenhuma manutenção'
+			: `${plural(quantidade, 'manutenção', 'manutenções')} · ${reais(totalCents)}`;
 	const impedimento = $derived(
 		excluindo && (excluindo.dependentes.impressoes > 0 || excluindo.dependentes.manutencoes > 0)
 	);
@@ -172,6 +187,152 @@
 				<a class="acao acao--fantasma" href="/impressoras">Manter</a>
 			</div>
 		{/if}
+	</section>
+{/if}
+
+{#if manutencao}
+	<!--
+		A manutenção de uma máquina: o que já se gastou nela e o registro de uma
+		nova. Aberta por `?manutencao=<id>`, como a edição, e funciona sem
+		JavaScript; excluir passa por uma confirmação servida no mesmo endereço.
+	-->
+	<section class="folha manutencao" id="manutencao" aria-labelledby="titulo-manutencao">
+		<header class="manutencao__cabeca">
+			<h2 id="titulo-manutencao">Manutenção da {manutencao.nome}</h2>
+			<span class="topo__dado">
+				{resumoManutencao(manutencao.lista.length, totalDaManutencao)}, horímetro em {comUnidade(
+					manutencao.horas,
+					'h'
+				)}
+			</span>
+		</header>
+		<p class="crt-dica">
+			O custo é rateado pelas horas da máquina nas impressões registradas daqui em diante; as já
+			registradas mantêm o custo, a menos que você as recalcule na edição da impressora.
+		</p>
+
+		{#if form?.manutencaoRegistrada}
+			<p class="retorno" role="status"><Icone nome="sucesso" />Manutenção registrada.</p>
+		{/if}
+
+		{#if excluindoManutencao}
+			<div class="manutencao__confirmar" role="group" aria-labelledby="titulo-excluir-manutencao">
+				<p id="titulo-excluir-manutencao">
+					Excluir a manutenção de {ROTULO_MANUTENCAO[excluindoManutencao.tipo].toLowerCase()} de {dataHora(
+						excluindoManutencao.dataEm
+					)} ({reais(excluindoManutencao.custoCents)})? As próximas impressões deixam de levar esse
+					custo. Não dá para desfazer.
+				</p>
+				<div class="crt-acoes">
+					<form method="POST" action="?/excluirManutencao" use:enhance>
+						<input type="hidden" name="id" value={excluindoManutencao.id} />
+						<input type="hidden" name="confirmar" value="1" />
+						<button class="acao acao--perigo" type="submit">
+							<Icone nome="excluir" tamanho={18} />Excluir manutenção
+						</button>
+					</form>
+					<a class="acao acao--fantasma" href="/impressoras?manutencao={manutencao.impressoraId}">
+						Manter
+					</a>
+				</div>
+			</div>
+		{/if}
+
+		{#if manutencao.lista.length > 0}
+			<ul class="manutencoes">
+				{#each manutencao.lista as m (m.id)}
+					<li
+						class="manutencoes__item"
+						class:manutencoes__item--marcado={m.id === manutencao.excluindoId}
+					>
+						<div class="manutencoes__texto">
+							<strong>{ROTULO_MANUTENCAO[m.tipo]}</strong>
+							{#if m.descricao}<span>{m.descricao}</span>{/if}
+							<small>{dataHora(m.dataEm)} · com {comUnidade(m.horimetroHoras, 'h')} de uso</small>
+						</div>
+						<strong class="manutencoes__custo num">{reais(m.custoCents)}</strong>
+						<a
+							class="acao acao--icone acao--miuda acao--fantasma"
+							href="/impressoras?manutencao={manutencao.impressoraId}&excluirManutencao={m.id}"
+							aria-label="Excluir a manutenção de {ROTULO_MANUTENCAO[
+								m.tipo
+							].toLowerCase()} de {dataHora(m.dataEm)}"
+						>
+							<Icone nome="excluir" tamanho={16} />
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="manutencoes__vazio">Nenhuma manutenção registrada nesta máquina.</p>
+		{/if}
+
+		{#key manutencao.impressoraId}
+			<form
+				class="crt-corpo manutencao__form"
+				method="POST"
+				action="?/registrarManutencao&manutencao={manutencao.impressoraId}"
+				use:enhance
+			>
+				<h3 class="manutencao__subtitulo">Registrar manutenção</h3>
+				<input type="hidden" name="id" value={manutencao.impressoraId} />
+				<div class="crt-grade" style="--crt-min: 180px">
+					<div class="crt-campo">
+						<label class="rotulo" for="manutencao-tipo">tipo</label>
+						<select
+							id="manutencao-tipo"
+							name="tipo"
+							required
+							aria-invalid={erroDaManutencao?.campo === 'tipo' ? 'true' : undefined}
+							aria-describedby={erroDaManutencao?.campo === 'tipo'
+								? 'manutencao-tipo-erro'
+								: undefined}
+						>
+							{#each TIPOS_MANUTENCAO as t (t)}
+								<option value={t} selected={digitadoDaManutencao.tipo === t}>
+									{ROTULO_MANUTENCAO[t]}
+								</option>
+							{/each}
+						</select>
+						{#if erroDaManutencao?.campo === 'tipo'}
+							<span class="crt-erro" id="manutencao-tipo-erro">
+								{frase(erroDaManutencao.mensagem)}
+							</span>
+						{/if}
+					</div>
+					<Entrada
+						rotulo="custo"
+						nome="custo"
+						inputmode="decimal"
+						required
+						value={digitadoDaManutencao.custo ?? ''}
+						erro={erroDaManutencao}
+						placeholder="25,00"
+					/>
+					<Entrada
+						rotulo="data"
+						nome="dataEm"
+						type="datetime-local"
+						value={digitadoDaManutencao.dataEm ?? ''}
+						erro={erroDaManutencao}
+						dica="Em branco, agora."
+					/>
+				</div>
+				<Entrada
+					rotulo="descrição"
+					nome="descricao"
+					value={digitadoDaManutencao.descricao ?? ''}
+					erro={erroDaManutencao}
+					placeholder="Bico 0,4 mm trocado"
+				/>
+				<div class="crt-acoes">
+					<button class="acao acao--sinal" type="submit">
+						<Icone nome="manutencao" tamanho={18} />Registrar manutenção
+					</button>
+					<a class="acao acao--fantasma" href="/impressoras">Fechar</a>
+				</div>
+			</form>
+		{/key}
 	</section>
 {/if}
 
@@ -344,6 +505,19 @@
 					<dd>{reais(i.precoCompraCents)}</dd>
 				</div>
 			</dl>
+
+			<a
+				class="maquina__manutencao"
+				href="/impressoras?manutencao={i.id}"
+				aria-current={manutencao?.impressoraId === i.id ? 'true' : undefined}
+			>
+				<Icone nome="manutencao" tamanho={18} />
+				<span>
+					Manutenção
+					<small>{resumoManutencao(i.manutencoes.quantidade, i.manutencoes.totalCents)}</small>
+				</span>
+				<Icone nome="chevron-direita" tamanho={18} />
+			</a>
 
 			{#if i.ativa}
 				<a class="maquina__rolos" href="/rolos">
