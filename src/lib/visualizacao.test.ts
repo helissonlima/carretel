@@ -4,8 +4,7 @@
  * O que estes testes travam não é "grade é o padrão" — é a hierarquia inteira
  * (query > cookie > padrão), a recusa silenciosa de valor hostil dos DOIS
  * lados, e a regra de quando o cookie é reescrito. Cada uma dessas quatro
- * coisas foi quebrada de propósito e a suíte acusou (tabela em
- * `docs/relatorio-cards.md`).
+ * coisas foi quebrada de propósito e a suíte acusou.
  */
 import { describe, expect, it } from 'vitest';
 import {

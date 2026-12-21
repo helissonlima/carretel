@@ -51,7 +51,7 @@ export const impressora = sqliteTable('impressora', {
  * exatamente essa repetição que torna os dois rolos independentes.
  *
  * O que nenhuma parte do sistema pode voltar a fazer é reaproveitar linha
- * existente na hora de cadastrar. Ver `docs/relatorio-fusao.md`.
+ * existente na hora de cadastrar.
  */
 export const rolo = sqliteTable('rolo', {
 	id: integer('id').primaryKey({ autoIncrement: true }),

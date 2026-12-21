@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { duracaoEmSegundos, duracaoParaSegundos } from './duracao';
+import { duracaoEmSegundos } from './duracao';
+
+// A antiga `duracaoParaSegundos` (null → 0) saiu do código; os casos abaixo
+// continuam valendo para o parser, lidos com a mesma saturação.
+const duracaoParaSegundos = (texto: string) => duracaoEmSegundos(texto) ?? 0;
 
 describe('duracaoParaSegundos', () => {
 	it('converte horas decimais com "h"', () => {

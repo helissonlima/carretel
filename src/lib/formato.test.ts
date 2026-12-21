@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duracaoParaSegundos } from '../routes/impressoes/duracao';
+import { duracaoEmSegundos } from '../routes/impressoes/duracao';
 import {
 	duracaoCurta,
 	frase,
@@ -35,14 +35,14 @@ describe('paraCampoDataHora', () => {
 describe('paraCampoDuracao', () => {
 	it('sobrevive à ida e volta pelo parser de duração', () => {
 		for (const segundos of [0, 1800, 3600, 12_960, 86_400]) {
-			expect(duracaoParaSegundos(paraCampoDuracao(segundos))).toBe(segundos);
+			expect(duracaoEmSegundos(paraCampoDuracao(segundos))).toBe(segundos);
 		}
 	});
 
 	it('não usa separador de milhar — ele quebraria o parser', () => {
 		const texto = paraCampoDuracao(4_500_000); // 1250 h
 		expect(texto).toBe('1250,00h');
-		expect(duracaoParaSegundos(texto)).toBe(4_500_000);
+		expect(duracaoEmSegundos(texto)).toBe(4_500_000);
 	});
 });
 

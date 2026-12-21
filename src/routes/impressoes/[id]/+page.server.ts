@@ -180,12 +180,10 @@ export const actions: Actions = {
 		const gramas = campoNumericoObrigatorio(form.get('gramas'), 'gramas');
 		if (!gramas.ok) return recusar(gramas.erro, 'gramas');
 
-		// `duracaoParaSegundos` satura vazio e malformado em 0, que é o certo no
-		// registro e desastroso aqui: 0 zera energia e depreciação, tira a
-		// impressão do horímetro da máquina — mexendo no denominador de
-		// manutenção de TODAS as outras dela — e, com "Recalcular" marcado,
-		// grava isso por cima do custo congelado. `duracaoEmSegundos` é o mesmo
-		// parser devolvendo `null` no lugar do zero de desistência.
+		// Vazio e malformado são recusados: um 0 silencioso zeraria energia e
+		// depreciação, tiraria a impressão do horímetro da máquina — mexendo no
+		// denominador de manutenção de TODAS as outras dela — e, com "Recalcular"
+		// marcado, gravaria isso por cima do custo congelado.
 		const duracaoS = duracaoEmSegundos(String(form.get('duracao') ?? ''));
 		if (duracaoS === null) {
 			return recusar(
@@ -275,7 +273,7 @@ export const actions: Actions = {
 	 * Excluir e reimportar, em vez de editar o rolo aqui, porque o custo é
 	 * congelado por `registrarImpressao` e só por ela. Uma edição teria que
 	 * recalcular e recongelar por fora, criando um segundo lugar onde o custo é
-	 * escrito. A justificativa completa está em `docs/relatorio-nuvem.md`.
+	 * escrito.
 	 *
 	 * **Por que é uma action separada de `excluir`, e não a mesma.** As duas
 	 * apagam a mesma linha e param aí a semelhança. Esta recusa impressão que

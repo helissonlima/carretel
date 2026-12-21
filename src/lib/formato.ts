@@ -86,7 +86,7 @@ export function paraCampoDataHora(ms: number | Date): string {
 }
 
 /**
- * Duração em segundos no formato que `duracaoParaSegundos` lê de volta.
+ * Duração em segundos no formato que `duracaoEmSegundos` lê de volta.
  *
  * Sem `toLocaleString` de propósito: ele põe separador de MILHAR, e "1.234,56h"
  * volta do parser como zero. Aqui a vírgula é só o separador decimal.

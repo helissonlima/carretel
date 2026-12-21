@@ -4,7 +4,7 @@
  * Formatos aceitos:
  * - Horas decimais com sufixo "h": "3.6h", "0.5h" (aceita "H" maiúsculo).
  * - hh:mm: "3:36", "0:45". Minutos precisam estar em 0-59 e só pode haver um
- *   ":" — "1:75" e "1:2:3" são rejeitados (viram 0) em vez de interpretados
+ *   ":" — "1:75" e "1:2:3" são rejeitados (viram `null`) em vez de interpretados
  *   em silêncio, porque são erro de digitação plausível, não duração real.
  * - Horas e minutos com "h": "3h30", "3h 30", "3h30min" (minutos em 0-59).
  * - Número puro, interpretado como minutos: "215".
@@ -18,26 +18,13 @@
  * Espaços ao redor do texto inteiro, entre o número e o "h", ou ao redor do
  * ":" em hh:mm são tolerados.
  *
- * Nunca retorna NaN nem negativo: entrada vazia, não numérica ou negativa
- * vira 0. A duração alimenta energia, depreciação e horímetro da
- * impressora — um valor inválido aqui contamina três cálculos a jusante.
- */
-export function duracaoParaSegundos(textoBruto: string): number {
-	return duracaoEmSegundos(textoBruto) ?? 0;
-}
-
-/**
- * O MESMO parser, sem a saturação em zero: devolve `null` onde
- * `duracaoParaSegundos` devolveria 0 por não ter entendido o texto (vazio,
- * malformado, negativo), e 0 só quando o texto realmente diz zero.
- *
- * Existe porque o registro e a edição querem coisas diferentes do mesmo campo.
- * No registro, duração em branco vira 0 e segue — é um dado que se preenche
- * depois. Numa edição, 0 silencioso zera energia e depreciação, tira a
- * impressão do horímetro da máquina e, com "Recalcular" marcado, reescreve
- * custo congelado a partir de um número que ninguém digitou. Lá a diferença
- * entre "não entendi" e "é zero mesmo" precisa existir — e precisa existir
- * aqui, num parser só, não numa segunda leitura do formato.
+ * Devolve `null` para texto vazio, não numérico, negativo ou malformado, e 0
+ * só quando o texto realmente diz zero. Quem chama decide o que fazer com o
+ * `null`: o registro aceita duração em branco como 0 (dado que se completa
+ * depois), mas recusa texto que não entendeu; a edição recusa os dois. Um 0
+ * silencioso zeraria energia e depreciação, tiraria a impressão do horímetro
+ * e congelaria esse custo — por isso não existe mais a versão que "satura"
+ * em zero.
  */
 export function duracaoEmSegundos(textoBruto: string): number | null {
 	const bruto = String(textoBruto ?? '').trim();

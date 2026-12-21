@@ -17,7 +17,7 @@ const execFileAsync = promisify(execFile);
  * (AGPL-3.0 na origem) voltaria pela porta dos fundos — assim o que se
  * distribui é o gerador, e o dado é buscado pela instalação.
  *
- * Em produção o compose aponta pra `/data`, junto do `carretel.sqlite`. Em
+ * Em produção, `CATALOGO_PATH` costuma apontar para o mesmo volume do banco. Em
  * desenvolvimento cai na raiz do projeto, e o arquivo está no `.gitignore`.
  */
 export const CAMINHO_CATALOGO = process.env.CATALOGO_PATH ?? 'catalogo-bambu.json';

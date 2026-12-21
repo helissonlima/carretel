@@ -288,8 +288,8 @@ export function ecoDoFormulario(form: FormData, nomes: string[]): Record<string,
 
 /**
  * Campo `<input type="datetime-local">`, que manda `"2026-08-09T21:00"` — sem
- * offset de fuso. Quem resolve o instante é o fuso do processo, fixado em
- * `TZ=America/Sao_Paulo` no compose (ver README).
+ * offset de fuso. Quem resolve o instante é o fuso do processo (`TZ`; em UTC
+ * sem `TZ`, `src/hooks.server.ts` usa America/Sao_Paulo — ver README).
  *
  * Vazio significa "agora", que é o comportamento útil pra quem registra a
  * impressão assim que ela termina. Texto que não é data devolve erro em vez de

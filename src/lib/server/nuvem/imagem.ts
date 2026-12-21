@@ -14,7 +14,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-/** Volume `carretel-uploads` do compose. */
+/** Onde ficam as capas baixadas (`UPLOADS_PATH`; em produção, um volume persistente). */
 export const DIR_UPLOADS = process.env.UPLOADS_PATH ?? 'uploads';
 
 /** Teto por arquivo. O host já teve disco cheio uma vez; capa de peça é miniatura. */
