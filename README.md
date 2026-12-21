@@ -53,6 +53,14 @@ Cada impressão pode registrar quantas unidades saíram da placa, os minutos de 
 
 No detalhe da impressão aparecem o preço mínimo (sem prejuízo depois das taxas) e o sugerido (com a margem). A taxa do marketplace e o imposto incidem sobre o preço, por isso entram no divisor: `sugerido = custo × (1 + margem) ÷ (1 − taxa − imposto)`. A conta está em [`src/lib/preco.ts`](src/lib/preco.ts).
 
+## Manutenção
+
+Em **Impressoras**, cada máquina tem a sua lista de manutenções (troca de bico, placa, correia, lubrificação). O total gasto é rateado pelas horas da máquina nas impressões registradas daqui em diante (com piso de 100 h, para poucas horas não inflarem a parcela). As já registradas mantêm o custo, a menos que sejam recalculadas na edição da impressora.
+
+## Pedidos
+
+Um pedido junta as impressões de um cliente. Ele mostra o custo somado delas (impressão, acabamento e insumos), o preço cobrado, a taxa e o imposto sobre o cobrado, o lucro ou prejuízo, e o preço mínimo e o sugerido para o pedido inteiro. Preço em branco fica "a combinar". Uma impressão pertence a um pedido só; excluir o pedido não apaga as impressões.
+
 ## Modelos de impressora
 
 O cadastro de impressora oferece uma lista de modelos (Bambu Lab A1 mini, A1, A2L, P1P, P1S, X1C e Creality Ender-3 S1 Pro) com potência típica, vida útil e ficha técnica; "Outro modelo…" aceita qualquer nome. Os modelos ficam em [`src/lib/modelos-impressora.ts`](src/lib/modelos-impressora.ts). A foto de cada modelo é a oficial do fabricante, exibida direto do site dele (como as fotos do catálogo de filamentos); sem internet, ou para a P1P, que saiu de linha e não tem mais foto oficial, aparece a ilustração genérica. Para usar uma foto sua, coloque o arquivo em `static/midia/impressoras/<id>.webp` e acrescente o id em `FOTOS_DISPONIVEIS`: a foto local tem prioridade.

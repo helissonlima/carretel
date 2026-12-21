@@ -103,6 +103,13 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		nivelDoRolo,
 		impressora,
 		projeto,
+		pedido: impressao.pedidoId
+			? (db
+					.select({ id: schema.pedido.id, cliente: schema.pedido.cliente })
+					.from(schema.pedido)
+					.where(eq(schema.pedido.id, impressao.pedidoId))
+					.get() ?? null)
+			: null,
 		// Preço de venda: custo congelado da peça + margem e taxas de HOJE (a
 		// sugestão acompanha a configuração; o custo não).
 		venda: (() => {

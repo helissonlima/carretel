@@ -50,6 +50,13 @@
       "when": 1797815386710,
       "tag": "0006_preco_de_venda",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797815873202,
+      "tag": "0007_pedidos",
+      "breakpoints": true
     }
   ]
 }

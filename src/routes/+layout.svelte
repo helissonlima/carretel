@@ -36,6 +36,7 @@
 		{ href: '/', nome: 'Início', icone: 'inicio' },
 		{ href: '/impressoes', nome: 'Impressões', icone: 'impressoes' },
 		{ href: '/rolos', nome: 'Filamentos', icone: 'filamentos' },
+		{ href: '/pedidos', nome: 'Pedidos', icone: 'pedidos', raro: true },
 		{ href: '/impressoras', nome: 'Impressoras', icone: 'impressoras', raro: true },
 		{ href: '/importar', nome: 'Importar', icone: 'importar', raro: true },
 		{ href: '/config', nome: 'Configurações', icone: 'config', raro: true }

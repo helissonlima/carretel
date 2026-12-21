@@ -151,6 +151,27 @@ export const afericao = sqliteTable(
 	]
 );
 
+/**
+ * Pedido de um cliente: as impressões que viraram uma venda.
+ *
+ * O custo do pedido não é guardado aqui: ele é a soma do custo congelado das
+ * impressões ligadas a ele (impressão + acabamento + insumos), lida na hora. O
+ * que o pedido guarda é o que só ele sabe: quem comprou, o que foi combinado e
+ * quanto foi cobrado. `precoCobradoCents` nulo é "ainda não combinado".
+ */
+export const pedido = sqliteTable('pedido', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	cliente: text('cliente').notNull(),
+	descricao: text('descricao'),
+	precoCobradoCents: integer('preco_cobrado_cents'),
+	status: text('status', { enum: ['aberto', 'entregue', 'cancelado'] })
+		.notNull()
+		.default('aberto'),
+	observacoes: text('observacoes'),
+	criadoEm: integer('criado_em', { mode: 'timestamp_ms' }).notNull().default(agora),
+	entregueEm: integer('entregue_em', { mode: 'timestamp_ms' })
+});
+
 export const peca = sqliteTable('peca', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	nome: text('nome').notNull(),
@@ -165,6 +186,9 @@ export const impressao = sqliteTable(
 	{
 		id: integer('id').primaryKey({ autoIncrement: true }),
 		pecaId: integer('peca_id').references(() => peca.id),
+		// O pedido de cliente a que esta impressão pertence, se pertence. Apagar o
+		// pedido solta a impressão (ela continua no histórico e no estoque).
+		pedidoId: integer('pedido_id').references(() => pedido.id, { onDelete: 'set null' }),
 		nomeLivre: text('nome_livre').notNull(),
 		impressoraId: integer('impressora_id')
 			.notNull()
@@ -247,7 +271,8 @@ export const impressao = sqliteTable(
 		// estrangeira a cada leitura; sem índice, cada soma varria a tabela inteira.
 		index('impressao_rolo_id_idx').on(t.roloId),
 		index('impressao_impressora_id_idx').on(t.impressoraId),
-		index('impressao_inicio_em_idx').on(t.inicioEm)
+		index('impressao_inicio_em_idx').on(t.inicioEm),
+		index('impressao_pedido_id_idx').on(t.pedidoId)
 	]
 );
 

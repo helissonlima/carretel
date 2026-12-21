@@ -449,6 +449,11 @@
 			<!-- Preço de venda: o custo da peça inteira (impressão + acabamento + insumos) por unidade. -->
 			<section class="folha venda" aria-labelledby="titulo-venda">
 				<h2 class="venda__titulo" id="titulo-venda">Preço de venda</h2>
+				{#if data.pedido}
+					<p class="nota">
+						Faz parte do <a href="/pedidos/{data.pedido.id}">pedido de {data.pedido.cliente}</a>.
+					</p>
+				{/if}
 				{#if data.venda.preco.ok}
 					{@const p = data.venda.preco}
 					<dl class="venda__precos">
